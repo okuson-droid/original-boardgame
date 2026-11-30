@@ -76,6 +76,8 @@ describe('src/game の約束事', () => {
     for (const name of readdirSync(dir)) {
       const text = readFileSync(new URL(name, dir), 'utf8');
       expect(text, name).not.toMatch(/Math\.random|\bDate\b|from '\.\.\/(ui|net)|from '\.\.\/\.\.\/tools/);
+      // 指示書 03 の完了条件: 未実装である旨の例外を投げる経路が残っていない。
+      expect(text, name).not.toMatch(/未実装|NotImplemented/);
     }
   });
 });

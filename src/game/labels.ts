@@ -1,7 +1,8 @@
 // 選択肢の名前と内容が分かる日本語の文である。
 import { cellName, parseCell } from './cells';
+import { contractDefOf } from './contracts';
 import { analyzeAction, buildingCost, cardDefOf, evictionFee, itemCost, roadCost, roadKindAt, tenantDefOf } from './rules';
-import type { Cell, GameState, Option, PlanItem } from './types';
+import type { Cell, GameState, Option, SiteItem } from './types';
 
 const idOf = (option: Option | string): string => (typeof option === 'string' ? option : option.id);
 
@@ -12,9 +13,14 @@ const itemText = (state: GameState, seat: number, itemId: string): string => {
   const size = state.board.size;
   const planItem = player?.plan.find((p) => p.id === itemId);
   if (planItem !== undefined) {
-    return planItem.kind === 'road'
-      ? `${itemId}(${cellName(planItem.cell, size)} の${roadKindAt(state, planItem.cell) === 'bridge' ? '橋' : '道'})`
-      : `${itemId}(${cardText(state, planItem.cardId)}、${cellName(planItem.cell, size)})`;
+    switch (planItem.kind) {
+      case 'road':
+        return `${itemId}(${cellName(planItem.cell, size)} の${roadKindAt(state, planItem.cell) === 'bridge' ? '橋' : '道'})`;
+      case 'building':
+        return `${itemId}(${cardText(state, planItem.cardId)}、${cellName(planItem.cell, size)})`;
+      case 'contract':
+        return `${itemId}(公募「${contractDefOf(state, planItem.key).name}」)`;
+    }
   }
   const draft = player?.drafts.find((d) => d.id === itemId);
   if (draft !== undefined) {
@@ -24,12 +30,14 @@ const itemText = (state: GameState, seat: number, itemId: string): string => {
   return itemId;
 };
 
-const currentItem = (state: GameState): PlanItem | undefined => {
+/** 着工で処理中の、区画を指定する項目。 */
+const currentSiteItem = (state: GameState): SiteItem | undefined => {
   const seat = state.pending?.player;
-  return seat === undefined ? undefined : state.players[seat]?.plan[0];
+  const item = seat === undefined ? undefined : state.players[seat]?.plan[0];
+  return item?.kind === 'contract' ? undefined : item;
 };
 
-const whatAt = (state: GameState, item: PlanItem, cell: Cell): string =>
+const whatAt = (state: GameState, item: SiteItem, cell: Cell): string =>
   item.kind === 'road'
     ? `${cellName(cell, state.board.size)} に${roadKindAt(state, cell) === 'bridge' ? '橋' : '道'}を敷く`
     : `${cardText(state, item.cardId)}を ${cellName(cell, state.board.size)} に建てる`;
@@ -53,6 +61,10 @@ export const labelOf = (state: GameState, option: Option | string): string => {
     }
     case 'work':
       return `${itemText(state, seat, a ?? '')}の設計を進める(行動力1)`;
+    case 'contract': {
+      const def = contractDefOf(state, a ?? '');
+      return `公募「${def.name}」に応じる(行動力1、条件: ${def.text})`;
+    }
     case 'declare':
       return `着工を宣言する(行動力${state.config.data.constants.declareActionCost})`;
     case 'cancel':
@@ -60,22 +72,22 @@ export const labelOf = (state: GameState, option: Option | string): string => {
     case 'done':
       return '設計を終える';
     case 'exec': {
-      const item = currentItem(state);
+      const item = currentSiteItem(state);
       return item === undefined ? '実行する' : `${item.id} を実行する: ${whatAt(state, item, item.cell)}(費用 ${itemCost(state, item, item.cell)})`;
     }
     case 'withdraw': {
-      const item = currentItem(state);
+      const item = currentSiteItem(state);
       return item === undefined ? '撤回する' : `${item.id} を撤回する(費用を払わない)`;
     }
     case 'redesign': {
-      const item = currentItem(state);
+      const item = currentSiteItem(state);
       const cell = cellOf(a);
       if (item === undefined) return `${a} に設計変更する`;
       const surcharge = state.config.data.constants.redesignSurcharge;
       return `設計変更: ${whatAt(state, item, cell)}(費用 ${itemCost(state, item, cell)} + 追加 ${surcharge})`;
     }
     case 'evict': {
-      const item = currentItem(state);
+      const item = currentSiteItem(state);
       const occupant = item === undefined ? null : state.city[item.cell];
       if (item === undefined || occupant?.kind !== 'building') return '立ち退かせる';
       const cost = analyzeAction(state, seat, item).cost;

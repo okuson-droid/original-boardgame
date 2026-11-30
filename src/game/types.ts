@@ -28,7 +28,11 @@ export type Structure =
 /** 図面の列の項目(2.2)。 */
 export type PlanItem =
   | { id: string; kind: 'road'; cell: Cell }
-  | { id: string; kind: 'building'; cardId: string; cell: Cell };
+  | { id: string; kind: 'building'; cardId: string; cell: Cell }
+  | { id: string; kind: 'contract'; key: string };
+
+/** 区画を指定する図面の項目(道と建物)。 */
+export type SiteItem = Exclude<PlanItem, { kind: 'contract' }>;
 
 /** 設計中の建物(2.3)。 */
 export type DraftItem = { id: string; cardId: string; cell: Cell; progress: number };
@@ -84,6 +88,7 @@ export type EventBody =
   | { type: 'design_road'; seat: number; itemId: string; cell: Cell }
   | { type: 'design_draw'; seat: number; itemId: string; cardId: string; cell: Cell }
   | { type: 'design_work'; seat: number; itemId: string; progress: number }
+  | { type: 'design_contract'; seat: number; itemId: string; key: string }
   | { type: 'design_declare'; seat: number }
   | { type: 'design_cancel'; seat: number; itemId: string; cardId: string | null }
   | { type: 'design_done'; seat: number }
@@ -93,6 +98,7 @@ export type EventBody =
   | { type: 'redesign'; seat: number; itemId: string; what: 'road' | 'bridge' | 'building'; from: Cell; cell: Cell; cardId: string | null; cost: number }
   | { type: 'evict'; seat: number; victim: number; cell: Cell; cardId: string; fee: number; tenants: string[] }
   | { type: 'withdraw'; seat: number; itemId: string; auto: boolean; causes: ConflictCause[] }
+  | { type: 'contract_gained'; seat: number; itemId: string; key: string }
   | { type: 'card_drawn'; seat: number; cardId: string }
   | { type: 'cards_drawn'; seat: number; count: number }
   | { type: 'take'; seat: number; tenantId: string; cell: Cell }
@@ -113,7 +119,9 @@ export type ConflictCause =
   | 'road'
   | 'disconnected'
   | 'placement'
-  | 'unaffordable';
+  | 'unaffordable'
+  /** 公募を得られない(8.4.2)。 */
+  | 'contract';
 
 export type GameConfig = { readonly players: PlayerCount; readonly data?: GameData };
 

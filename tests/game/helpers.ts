@@ -2,6 +2,7 @@
 import { computeBanks } from '../../src/game/board';
 import { cellName, parseCell } from '../../src/game/cells';
 import { advance, applyMove, createGame } from '../../src/game/engine';
+import type { GameData } from '../../src/data';
 import type { Board, Cell, GameState, PlanItem, Terrain } from '../../src/game/types';
 import { FIXTURE_DATA } from '../fixtures/data';
 
@@ -34,8 +35,10 @@ export const boardFromRows = (rows: readonly string[]): Board => {
 export const TEST_ROWS = ['S . . . .', '. . ^ . .', '~ ~ ~ ~ ~', '. . . . .', '. M . . S'];
 
 /** 手で組んだ盤面で、第1ラウンドの設計フェイズの状態を作る。受付順は席の順、手札は空、資金は既定。 */
-export const setupGame = (options: { players?: 3 | 4; rows?: readonly string[]; seed?: number } = {}): GameState => {
-  const state = createGame({ players: options.players ?? 3, data: FIXTURE_DATA }, options.seed ?? 1);
+export const setupGame = (
+  options: { players?: 3 | 4; rows?: readonly string[]; seed?: number; data?: GameData } = {},
+): GameState => {
+  const state = createGame({ players: options.players ?? 3, data: options.data ?? FIXTURE_DATA }, options.seed ?? 1);
   const board = boardFromRows(options.rows ?? TEST_ROWS);
   state.board = board;
   state.city = board.terrain.map(() => null);
@@ -149,4 +152,57 @@ export const setRecruit = (state: GameState, ids: string[]): void => {
     state.tenantDeck.splice(i, 1);
   }
   state.recruit = [...ids];
+};
+
+/**
+ * 第3段階の試験盤面(7×7)。
+ *   1 2 3 4 5 6 7
+ * a S . . . . . .
+ * b . . . . . . .
+ * c . . ^ ^ ^ . .
+ * d ~ ~ ~ ~ ~ ~ ~
+ * e . M . . . . .
+ * f . . . . . . .
+ * g . . . . . . S
+ */
+export const WIDE_ROWS = [
+  'S . . . . . .',
+  '. . . . . . .',
+  '. . ^ ^ ^ . .',
+  '~ ~ ~ ~ ~ ~ ~',
+  '. M . . . . .',
+  '. . . . . . .',
+  '. . . . . . S',
+];
+
+/** 山から種類 key の個体を1つ取り出す(先頭の番号から)。 */
+const takeInstance = (piles: string[][], key: string): string => {
+  for (const pile of piles) {
+    const index = pile.findIndex((id) => id.startsWith(`${key}#`));
+    if (index >= 0) return pile.splice(index, 1)[0] as string;
+  }
+  throw new Error(`残っていない: ${key}`);
+};
+
+/** 種類のキーで建物を街に建てる。入居者も種類のキーで指定する。建てたカードの個体IDを返す。 */
+export const place = (state: GameState, key: string, name: string, owner = 0, tenantKeys: string[] = []): string => {
+  const cardId = takeInstance([state.cardDeck], key);
+  const tenants = tenantKeys.map((t) => takeInstance([state.tenantDeck, state.recruit, state.preview], t));
+  state.city[at(state, name)] = { kind: 'building', owner, cardId, tenants, order: state.nextOrder++ };
+  return cardId;
+};
+
+/** 入居者の個体を種類のキーで募集に入れる。個体IDを返す。 */
+export const recruitOf = (state: GameState, ...keys: string[]): string[] => {
+  setRecruit(state, []);
+  const ids = keys.map((k) => takeInstance([state.tenantDeck], k));
+  state.recruit = ids;
+  return ids;
+};
+
+/** 山札から種類 key のカードを1枚手札に入れる。 */
+export const giveKey = (state: GameState, seat: number, key: string): string => {
+  const cardId = takeInstance([state.cardDeck], key);
+  state.players[seat]?.hand.push(cardId);
+  return cardId;
 };

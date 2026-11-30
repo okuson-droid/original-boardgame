@@ -9,6 +9,7 @@ export type Target =
   | { readonly type: 'card'; readonly cardId: string; readonly cell: Cell }
   | { readonly type: 'item'; readonly itemId: string }
   | { readonly type: 'tenant'; readonly tenantId: string; readonly cell: Cell }
+  | { readonly type: 'contract'; readonly key: string }
   | { readonly type: 'button'; readonly name: ButtonName };
 
 const BUTTONS: readonly string[] = ['declare', 'done', 'exec', 'withdraw', 'evict', 'stop', 'pass'];
@@ -36,6 +37,8 @@ export const targetOf = (state: GameState, option: Option | string): Target | nu
     case 'work':
     case 'cancel':
       return a === undefined ? null : { type: 'item', itemId: a };
+    case 'contract':
+      return a === undefined ? null : { type: 'contract', key: a };
     case 'take': {
       const cell = parseCell(b ?? '', size);
       return a === undefined || cell === null ? null : { type: 'tenant', tenantId: a, cell };

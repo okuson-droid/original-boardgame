@@ -17,3 +17,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # いまのデータでの検査。調整中のデータで失敗しても公開を止めない(指示書 03)。
+      - run: npm run test:live
+        continue-on-error: true

@@ -6,6 +6,8 @@ import { createRng, shuffle } from './rng';
 import {
   analyzeAction,
   buildingFailure,
+  canGainContract,
+  cityModel,
   cardDefOf,
   computeOverlay,
   conflictMeans,
@@ -27,6 +29,7 @@ import type {
   PlanItem,
   PlayerState,
   ResolvedConfig,
+  SiteItem,
 } from './types';
 
 export const DEFAULT_DATA: GameData = {
@@ -262,6 +265,11 @@ const designOptions = (state: GameState, seat: number): string[] => {
       }
     }
     for (const draft of player.drafts) options.push(`work:${draft.id}`);
+    // 6.4: 公開されていて、まだ誰も得ておらず、図面にまだ描いておらず、重ね図で条件を満たす公募。
+    for (const key of state.openContracts) {
+      if (player.plan.some((p) => p.kind === 'contract' && p.key === key)) continue;
+      if (canGainContract(state, model, seat, key)) options.push(`contract:${key}`);
+    }
     if (!player.declared && player.ap >= state.config.data.constants.declareActionCost) options.push('declare');
   }
   for (const item of player.plan) options.push(`cancel:${item.id}`);
@@ -310,6 +318,12 @@ export const advance = (state: GameState): void => {
         const item = player.plan[0];
         if (item === undefined) {
           build.step = 'intake';
+          continue;
+        }
+        if (item.kind === 'contract') {
+          // 8.4: 選べる手段が1つしかないので、選択待ちを立てずに解決する(I-003)。
+          if (canGainContract(state, cityModel(state), seat, item.key)) gainContract(state, seat, item.key, item.id);
+          else withdrawItem(state, seat, true, ['contract']);
           continue;
         }
         const analysis = analyzeAction(state, seat, item);
@@ -363,7 +377,7 @@ export const advance = (state: GameState): void => {
 // ---------------------------------------------------------------- 着工の処理
 
 /** 項目を区画 cell で実行し、費用と追加の費用を払い、街に置く(8.3.2、8.3.3)。 */
-const placeItem = (state: GameState, seat: number, item: PlanItem, cell: Cell, extra: number): number => {
+const placeItem = (state: GameState, seat: number, item: SiteItem, cell: Cell, extra: number): number => {
   const player = playerOf(state, seat);
   const cost = itemCost(state, item, cell);
   player.money -= cost + extra;
@@ -381,17 +395,33 @@ const placeItem = (state: GameState, seat: number, item: PlanItem, cell: Cell, e
   return cost;
 };
 
-const drawAfterBuilding = (state: GameState, seat: number, item: PlanItem): void => {
+const drawAfterBuilding = (state: GameState, seat: number, item: SiteItem): void => {
   if (item.kind === 'building') drawCards(state, seat, state.config.data.constants.drawPerBuilding);
 };
 
-const whatOf = (state: GameState, item: PlanItem, cell: Cell): 'road' | 'bridge' | 'building' =>
+const whatOf = (state: GameState, item: SiteItem, cell: Cell): 'road' | 'bridge' | 'building' =>
   item.kind === 'road' ? roadKindAt(state, cell) : 'building';
 
 const currentItem = (state: GameState, seat: number): PlanItem => {
   const item = playerOf(state, seat).plan[0];
   if (item === undefined) throw new Error('処理中の図面の項目がない');
   return item;
+};
+
+/** 処理中の、区画を指定する項目(道か建物)。 */
+const currentSiteItem = (state: GameState, seat: number): SiteItem => {
+  const item = currentItem(state, seat);
+  if (item.kind === 'contract') throw new Error('処理中の項目が公募である');
+  return item;
+};
+
+/** 公募を得る(8.4.1)。 */
+const gainContract = (state: GameState, seat: number, key: string, itemId: string): void => {
+  const player = playerOf(state, seat);
+  player.plan.shift();
+  player.contracts.push(key);
+  state.contractOwners[key] = seat;
+  emit(state, { type: 'contract_gained', seat, itemId, key });
 };
 
 /** 撤回(8.8)。費用を払わず、建物ならカードを手札に戻す。 */
@@ -405,7 +435,7 @@ const withdrawItem = (state: GameState, seat: number, auto: boolean, causes: Con
 
 const execItem = (state: GameState, seat: number): void => {
   const player = playerOf(state, seat);
-  const item = currentItem(state, seat);
+  const item = currentSiteItem(state, seat);
   const cost = placeItem(state, seat, item, item.cell, 0);
   player.plan.shift();
   emit(state, {
@@ -422,7 +452,7 @@ const execItem = (state: GameState, seat: number): void => {
 
 const redesignItem = (state: GameState, seat: number, cell: Cell): void => {
   const player = playerOf(state, seat);
-  const item = currentItem(state, seat);
+  const item = currentSiteItem(state, seat);
   const surcharge = state.config.data.constants.redesignSurcharge;
   const cost = placeItem(state, seat, item, cell, surcharge);
   player.plan.shift();
@@ -442,7 +472,7 @@ const redesignItem = (state: GameState, seat: number, cell: Cell): void => {
 /** 立ち退き(8.7)。 */
 const evictAndExec = (state: GameState, seat: number): void => {
   const player = playerOf(state, seat);
-  const item = currentItem(state, seat);
+  const item = currentSiteItem(state, seat);
   const occupant = state.city[item.cell];
   if (occupant?.kind !== 'building' || occupant.owner === seat) throw new Error('立ち退きの対象がない');
   const victim = playerOf(state, occupant.owner);
@@ -530,6 +560,14 @@ const applyDesign = (state: GameState, seat: number, optionId: string): void => 
       emit(state, { type: 'design_work', seat, itemId: id, progress: draft.progress }, seat);
       return;
     }
+    case 'contract': {
+      const key = args[0] ?? '';
+      const id = newItemId(player);
+      player.ap -= 1;
+      player.plan.push({ id, kind: 'contract', key });
+      emit(state, { type: 'design_contract', seat, itemId: id, key }, seat);
+      return;
+    }
     case 'declare': {
       player.ap -= state.config.data.constants.declareActionCost;
       player.declared = true;
@@ -594,10 +632,10 @@ export const applyMove = (state: GameState, optionId: string): GameState => {
       break;
     case 'execute':
       if (verb === 'exec') execItem(next, seat);
-      else withdrawItem(next, seat, false, analyzeAction(next, seat, currentItem(next, seat)).causes);
+      else withdrawItem(next, seat, false, analyzeAction(next, seat, currentSiteItem(next, seat)).causes);
       break;
     case 'conflict': {
-      const causes = analyzeAction(next, seat, currentItem(next, seat)).causes;
+      const causes = analyzeAction(next, seat, currentSiteItem(next, seat)).causes;
       if (verb === 'withdraw') withdrawItem(next, seat, false, causes);
       else if (verb === 'evict') evictAndExec(next, seat);
       else redesignItem(next, seat, parseCell(args[0] ?? '', size) as Cell);

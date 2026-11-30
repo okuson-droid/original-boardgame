@@ -1,14 +1,47 @@
 // 選べない理由の文である。表示専用であり、合法手の判定には使わない。
 import { cellName } from './cells';
-import { buildingFailure, cardDefOf, cityModel, computeOverlay, roadFailure, tenantDefOf, type PlaceFailure } from './rules';
+import { failedConditionTexts } from './conditions';
+import { contractDefOf, evaluateContractKey } from './contracts';
+import {
+  buildingFailure,
+  cardDefOf,
+  cityModel,
+  computeOverlay,
+  roadFailure,
+  tenantDefOf,
+  type Occupancy,
+  type PlaceFailure,
+} from './rules';
 import { optionIdOf, type Target } from './targets';
-import type { GameState } from './types';
+import type { Cell, GameState } from './types';
 
 const FAILURE_TEXT: Readonly<Record<PlaceFailure, string>> = {
   occupied: 'その区画にはすでに物がある',
   terrain: 'その区画の地形には置けない',
   disconnected: '駅にも、駅までつながった道にも隣接していない',
   placement: 'カードの立地条件を満たさない',
+};
+
+/** 建物を置けない理由の文。立地条件なら、満たさない条件を挙げる。 */
+const buildingFailureText = (state: GameState, model: readonly Occupancy[], cardId: string, cell: Cell, failure: PlaceFailure): string => {
+  if (failure !== 'placement') return FAILURE_TEXT[failure];
+  const def = cardDefOf(state, cardId);
+  const texts = failedConditionTexts(def.placement, { state, model, cell });
+  return `立地条件「${def.placement.text}」を満たさない(${texts.join('、')})`;
+};
+
+/** 公募に応じられない理由の文(6.4)。 */
+const contractText = (state: GameState, viewer: number, key: string): string => {
+  const def = contractDefOf(state, key);
+  if (!state.openContracts.includes(key)) return `公募「${def.name}」は公開されていない`;
+  const owner = state.contractOwners[key];
+  if (owner !== undefined) return `公募「${def.name}」は席${owner}がすでに得た`;
+  const player = state.players[viewer];
+  if (player?.plan.some((p) => p.kind === 'contract' && p.key === key)) return `公募「${def.name}」はすでに図面に描いてある`;
+  if ((player?.ap ?? 0) < 1) return '行動力が残っていない';
+  const { model } = computeOverlay(state, viewer);
+  const evaluation = evaluateContractKey(state, model, viewer, key);
+  return `重ね図で、公募「${def.name}」の条件を満たさない(${evaluation.detail})`;
 };
 
 /** 対象を選べない理由を返す。選べるなら null。 */
@@ -34,8 +67,10 @@ export const explain = (state: GameState, viewer: number, target: Target): strin
         if (player.ap < 1) return '行動力が残っていない';
         const { model } = computeOverlay(state, viewer);
         const failure = buildingFailure(state, model, target.cardId, target.cell);
-        return failure === null ? 'この区画には描けない' : `重ね図で、${FAILURE_TEXT[failure]}`;
+        return failure === null ? 'この区画には描けない' : `重ね図で、${buildingFailureText(state, model, target.cardId, target.cell, failure)}`;
       }
+      case 'contract':
+        return contractText(state, viewer, target.key);
       case 'item':
         return player.ap < 1 ? '行動力が残っていない' : 'その項目は選べない';
       case 'button':
@@ -50,11 +85,15 @@ export const explain = (state: GameState, viewer: number, target: Target): strin
     if (target.type === 'cell') {
       if (pending.kind === 'execute') return '実行できる行動は、設計変更できない';
       const item = player.plan[0];
-      if (item === undefined) return '処理中の項目がない';
+      if (item === undefined || item.kind === 'contract') return '処理中の項目がない';
       const model = cityModel(state);
-      const failure =
-        item.kind === 'road' ? roadFailure(state, model, target.cell) : buildingFailure(state, model, item.cardId, target.cell);
-      if (failure !== null) return FAILURE_TEXT[failure];
+      if (item.kind === 'road') {
+        const failure = roadFailure(state, model, target.cell);
+        if (failure !== null) return FAILURE_TEXT[failure];
+      } else {
+        const failure = buildingFailure(state, model, item.cardId, target.cell);
+        if (failure !== null) return buildingFailureText(state, model, item.cardId, target.cell, failure);
+      }
       return `${cellName(target.cell, size)} では、費用と設計変更の追加費用の合計を払えないか、この衝突では設計変更を選べない`;
     }
     if (target.type === 'button' && target.name === 'evict') {
@@ -70,9 +109,11 @@ export const explain = (state: GameState, viewer: number, target: Target): strin
     if (s?.kind !== 'building' || s.owner !== viewer) return 'その区画に自分の建物がない';
     const capacity = cardDefOf(state, s.cardId).capacity;
     if (capacity === null) return '公共の建物は入居者を受け入れない';
-    if (capacity.tenantType !== tenantDefOf(state, target.tenantId).tenantType) return '入居者の種類が建物の系統に合わない';
+    const tenant = tenantDefOf(state, target.tenantId);
+    if (capacity.tenantType !== tenant.tenantType) return '入居者の種類が建物の系統に合わない';
     if (s.tenants.length >= capacity.count) return 'その建物に空きがない';
-    return '入居者の好みを満たさない';
+    const texts = failedConditionTexts(tenant.preference, { state, model: cityModel(state), cell: target.cell });
+    return `入居者の好み「${tenant.preference.text}」を満たさない(${texts.join('、')})`;
   }
   return 'この場面では選べない';
 };

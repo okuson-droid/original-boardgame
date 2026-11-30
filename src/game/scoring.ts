@@ -1,6 +1,7 @@
-// 得点の計算(rules.md 11章)である。住宅の補正(11.3)と公募(11.5)の判定は第3段階で足す。
+// 得点の計算(rules.md 11章)である。
 import { neighbors } from './cells';
-import { cardDefOf } from './rules';
+import { hasTrait } from './conditions';
+import { cardDefOf, cityModel } from './rules';
 import type { GameState, ScoreBreakdown } from './types';
 
 type Unranked = Omit<ScoreBreakdown, 'rank'>;
@@ -9,7 +10,9 @@ const scoreOf = (state: GameState, seat: number): Unranked => {
   const { constants } = state.config.data;
   const player = state.players[seat];
   if (player === undefined) throw new Error(`席がない: ${seat}`);
+  const model = cityModel(state);
   let buildings = 0;
+  let houseBonus = 0;
   let roads = 0;
   state.city.forEach((s, cell) => {
     if (s === null || s.owner !== seat) return;
@@ -17,13 +20,21 @@ const scoreOf = (state: GameState, seat: number): Unranked => {
       // 11.2: 入居者のいる建物と、公共の建物はカードの得点を得る。
       const def = cardDefOf(state, s.cardId);
       if (def.category === 'public' || s.tenants.length > 0) buildings += def.points;
+      // 11.3: 入居者のいる住宅の補正。持ち主を問わずに数え、補正後の得点は0を下回らない。
+      if (def.category === 'house' && s.tenants.length > 0) {
+        const around = neighbors(cell, state.board.size);
+        const adjust =
+          around.filter((n) => hasTrait(state, model, n, 'green')).length +
+          around.filter((n) => state.board.terrain[n] === 'monument').length +
+          (state.board.terrain[cell] === 'hill' ? 1 : 0) -
+          around.filter((n) => hasTrait(state, model, n, 'pollution')).length;
+        houseBonus += Math.max(0, def.points + adjust) - def.points;
+      }
       return;
     }
     // 11.4: 自分が敷いた道と橋の1つごとに、隣接する建物1つにつき1点(R-020: 道・橋・駅は数えない)。
     roads += neighbors(cell, state.board.size).filter((n) => state.city[n]?.kind === 'building').length;
   });
-  // 11.3 住宅の補正は第3段階で足す。
-  const houseBonus = 0;
   // 11.5 公募。
   const contracts = player.contracts.length * constants.contractPoints;
   // 11.6 資金。

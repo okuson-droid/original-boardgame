@@ -1,13 +1,14 @@
 // 条項ごとの判定の部品である。状態を変更しない。
 import type { CardDef, TenantDef } from '../data';
 import { meetsPlacement, meetsPreference } from './conditions';
+import { evaluateContractKey } from './contracts';
 import { neighbors } from './cells';
-import type { Cell, ConflictCause, DraftItem, GameState, PlanItem, Structure } from './types';
+import type { Cell, ConflictCause, DraftItem, GameState, PlanItem, SiteItem, Structure } from './types';
 
 /** 判定に使う区画の占有。街や重ね図を表す。 */
 export type Occupancy =
   | { readonly kind: 'road' | 'bridge'; readonly owner: number }
-  | { readonly kind: 'building'; readonly owner: number; readonly cardId: string }
+  | { readonly kind: 'building'; readonly owner: number; readonly cardId: string; readonly tenants: readonly string[] }
   | null;
 
 /** 区画に置けない理由。 */
@@ -46,7 +47,7 @@ export const tenantDefOf = (state: GameState, tenantId: string): TenantDef => {
 export const occupancyOf = (structure: Structure | null): Occupancy => {
   if (structure === null) return null;
   if (structure.kind === 'building') {
-    return { kind: 'building', owner: structure.owner, cardId: structure.cardId };
+    return { kind: 'building', owner: structure.owner, cardId: structure.cardId, tenants: structure.tenants };
   }
   return { kind: structure.kind, owner: structure.owner };
 };
@@ -73,7 +74,7 @@ export const buildingCost = (state: GameState, cardId: string, cell: Cell): numb
   cardDefOf(state, cardId).cost + hillSurcharge(state, cell);
 
 /** 図面の項目を区画 cell で実行するときの費用。 */
-export const itemCost = (state: GameState, item: PlanItem, cell: Cell): number =>
+export const itemCost = (state: GameState, item: SiteItem, cell: Cell): number =>
   item.kind === 'road' ? roadCost(state, cell) : buildingCost(state, item.cardId, cell);
 
 /**
@@ -115,7 +116,7 @@ export const buildingFailure = (
 export const itemFailure = (
   state: GameState,
   model: readonly Occupancy[],
-  item: PlanItem | DraftItem,
+  item: SiteItem | DraftItem,
   cell: Cell,
 ): PlaceFailure | null =>
   'kind' in item && item.kind === 'road'
@@ -127,10 +128,16 @@ export type OverlayEntry = {
   readonly itemId: string;
   /** 図面の列の項目か、設計中の建物か。 */
   readonly source: 'plan' | 'draft';
-  readonly cell: Cell;
+  /** 指定した区画。公募の項目では null。 */
+  readonly cell: Cell | null;
   readonly applied: boolean;
-  readonly reason: PlaceFailure | null;
+  /** 飛ばした理由。contract は公募を得られないこと(既に得られている、条件を満たさない)。 */
+  readonly reason: PlaceFailure | 'contract' | null;
 };
+
+/** 公募をその街で得られるか(6.4.2、8.4.1)。まだ誰も得ておらず、条件を満たす。 */
+export const canGainContract = (state: GameState, model: readonly Occupancy[], seat: number, key: string): boolean =>
+  state.contractOwners[key] === undefined && evaluateContractKey(state, model, seat, key).ok;
 
 /**
  * 重ね図(2.4)。街に図面の列を先頭から重ね、その後ろに設計中の建物を描き始めた順に重ねる。
@@ -142,12 +149,18 @@ export const computeOverlay = (state: GameState, seat: number): { model: Occupan
   const model = cityModel(state);
   const entries: OverlayEntry[] = [];
   const apply = (item: PlanItem | DraftItem, source: 'plan' | 'draft') => {
+    if ('kind' in item && item.kind === 'contract') {
+      // 公募の項目は街を変えない。重ねる時点の重ね図で得られるかだけを判定する(2.4)。
+      const applied = canGainContract(state, model, seat, item.key);
+      entries.push({ itemId: item.id, source, cell: null, applied, reason: applied ? null : 'contract' });
+      return;
+    }
     const reason = itemFailure(state, model, item, item.cell);
     if (reason === null) {
       model[item.cell] =
         'kind' in item && item.kind === 'road'
           ? { kind: roadKindAt(state, item.cell), owner: seat }
-          : { kind: 'building', owner: seat, cardId: item.cardId };
+          : { kind: 'building', owner: seat, cardId: item.cardId, tenants: [] };
     }
     entries.push({ itemId: item.id, source, cell: item.cell, applied: reason === null, reason });
   };
@@ -162,7 +175,7 @@ export type ActionAnalysis = {
   readonly cost: number;
 };
 
-export const analyzeAction = (state: GameState, seat: number, item: PlanItem): ActionAnalysis => {
+export const analyzeAction = (state: GameState, seat: number, item: SiteItem): ActionAnalysis => {
   const player = state.players[seat];
   if (player === undefined) throw new Error(`席がない: ${seat}`);
   const causes: ConflictCause[] = [];
@@ -186,7 +199,7 @@ export const analyzeAction = (state: GameState, seat: number, item: PlanItem): A
 };
 
 /** 設計変更で指定できる区画(8.6.2、8.6.3)。 */
-export const redesignCells = (state: GameState, seat: number, item: PlanItem): Cell[] => {
+export const redesignCells = (state: GameState, seat: number, item: SiteItem): Cell[] => {
   const player = state.players[seat];
   if (player === undefined) throw new Error(`席がない: ${seat}`);
   const model = cityModel(state);
@@ -210,7 +223,7 @@ export type ConflictMeans = {
   readonly evict: boolean;
 };
 
-export const conflictMeans = (state: GameState, seat: number, item: PlanItem, analysis: ActionAnalysis): ConflictMeans => {
+export const conflictMeans = (state: GameState, seat: number, item: SiteItem, analysis: ActionAnalysis): ConflictMeans => {
   const player = state.players[seat];
   if (player === undefined) throw new Error(`席がない: ${seat}`);
   const { causes } = analysis;
