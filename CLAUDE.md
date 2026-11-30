@@ -15,7 +15,7 @@
 - `src/ui/` — 画面(未着手)。
 - `src/net/` — オンライン同期(未着手)。
 - `tests/` — 単体テストと性質テスト(Vitest)。
-- `tools/play/` — 対話プレイ用のコマンド。AI が1手ずつ打つ。
+- `tools/play/` — 対話プレイ用のコマンド。AI が1手ずつ打つ。`src/game/` と `src/data/` だけに依存する。
 - `docs/dev/` — 領域ごとの約束事。
 - `docs/playtest/` — 対局の記録と所見、打ち手に渡す説明。
 - `reference/python-sim/` — 2人検証版の Python シミュレータ。参考資料であり、ルールの根拠にしない。
@@ -25,7 +25,9 @@
 - `npm run typecheck` — 型検査。
 - `npm test` — 単体テストと性質テスト。
 - `npm run build` — ビルド。
-- `npm run play -- <コマンド>` — 対話プレイ。約束事は `docs/dev/play-cli.md` にある。
+- `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では失敗しても止めない。
+- `npm run play -- <コマンド>` — 対話プレイ。`npm run play -- --help` で一覧を出す。約束事は `docs/dev/play-cli.md` にある。
+- `npm run play:measure` — 対話プレイの `show` の出力の量を数える。
 
 ## 守ること
 
@@ -43,7 +45,7 @@
 
 - ゲームロジック: `rules.md`、`docs/dev/game-logic.md`
 - 盤面の生成: `rules.md` 3.3、`docs/dev/board-generation.md`
-- 対話プレイ: `docs/dev/play-cli.md`
+- 対話プレイのコマンド: `docs/dev/play-cli.md`、`docs/dev/game-logic.md`
 - AI として対局する: `docs/playtest/player-guide.md` だけを読む。対局の記録ファイルと `src/` を直接読まない。
 
 ## 既知の制約

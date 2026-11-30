@@ -14,10 +14,11 @@
     "noUnusedParameters": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.live.config.ts"]
+  "include": ["src", "tests", "tools", "vite.config.ts", "vitest.live.config.ts"]
 }

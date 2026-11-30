@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
-    "test:live": "vitest run --config vitest.live.config.ts"
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "play": "node --import ./tools/play/register.mjs tools/play/main.ts",
+    "play:measure": "node --import ./tools/play/register.mjs tools/play/measure.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

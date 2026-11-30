@@ -240,7 +240,11 @@ export const conflictMeans = (state: GameState, seat: number, item: SiteItem, an
 };
 
 /** 入居者と建物の組(9.1)。募集の順、区画の順に並べる。 */
-export const intakePairsFor = (state: GameState, seat: number): { tenantId: string; cell: Cell }[] => {
+export const intakePairsFor = (
+  state: GameState,
+  seat: number,
+  tenantIds: readonly string[] = state.recruit,
+): { tenantId: string; cell: Cell }[] => {
   const model = cityModel(state);
   const result: { tenantId: string; cell: Cell }[] = [];
   const vacancies: Cell[] = [];
@@ -249,7 +253,7 @@ export const intakePairsFor = (state: GameState, seat: number): { tenantId: stri
     const capacity = cardDefOf(state, s.cardId).capacity;
     if (capacity !== null && s.tenants.length < capacity.count) vacancies.push(cell);
   });
-  for (const tenantId of state.recruit) {
+  for (const tenantId of tenantIds) {
     const tenant = tenantDefOf(state, tenantId);
     for (const cell of vacancies) {
       const s = state.city[cell];
