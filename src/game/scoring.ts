@@ -1,0 +1,51 @@
+// 得点の計算(rules.md 11章)である。住宅の補正(11.3)と公募(11.5)の判定は第3段階で足す。
+import { neighbors } from './cells';
+import { cardDefOf } from './rules';
+import type { GameState, ScoreBreakdown } from './types';
+
+type Unranked = Omit<ScoreBreakdown, 'rank'>;
+
+const scoreOf = (state: GameState, seat: number): Unranked => {
+  const { constants } = state.config.data;
+  const player = state.players[seat];
+  if (player === undefined) throw new Error(`席がない: ${seat}`);
+  let buildings = 0;
+  let roads = 0;
+  state.city.forEach((s, cell) => {
+    if (s === null || s.owner !== seat) return;
+    if (s.kind === 'building') {
+      // 11.2: 入居者のいる建物と、公共の建物はカードの得点を得る。
+      const def = cardDefOf(state, s.cardId);
+      if (def.category === 'public' || s.tenants.length > 0) buildings += def.points;
+      return;
+    }
+    // 11.4: 自分が敷いた道と橋の1つごとに、隣接する建物1つにつき1点(R-020: 道・橋・駅は数えない)。
+    roads += neighbors(cell, state.board.size).filter((n) => state.city[n]?.kind === 'building').length;
+  });
+  // 11.3 住宅の補正は第3段階で足す。
+  const houseBonus = 0;
+  // 11.5 公募。
+  const contracts = player.contracts.length * constants.contractPoints;
+  // 11.6 資金。
+  const money = Math.floor(player.money / constants.moneyPerPoint);
+  return { seat, buildings, houseBonus, roads, contracts, money, total: buildings + houseBonus + roads + contracts + money };
+};
+
+/** 全席の得点の内訳と順位(11.7: 合計 → 資金 → 受付順)。 */
+export const scoreAll = (state: GameState): ScoreBreakdown[] => {
+  const scores = state.players.map((p) => scoreOf(state, p.seat));
+  const ranked = [...scores].sort((a, b) => {
+    if (a.total !== b.total) return b.total - a.total;
+    const moneyA = state.players[a.seat]?.money ?? 0;
+    const moneyB = state.players[b.seat]?.money ?? 0;
+    if (moneyA !== moneyB) return moneyB - moneyA;
+    return state.order.indexOf(a.seat) - state.order.indexOf(b.seat);
+  });
+  return scores.map((s) => ({ ...s, rank: ranked.findIndex((r) => r.seat === s.seat) + 1 }));
+};
+
+/** 終了時の得点(11章)。席の順に並べる。 */
+export const finalScores = (state: GameState): ScoreBreakdown[] => {
+  if (state.phase !== 'over') throw new Error('対局が終わっていない');
+  return scoreAll(state);
+};
