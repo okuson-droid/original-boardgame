@@ -23,6 +23,7 @@ import {
   cardDef,
   cardSummary,
   contractDef,
+  displayEvents,
   eventText,
   seatName,
   tenantDef,
@@ -103,7 +104,17 @@ const optionLines = (state: GameState, view: PlayerView, data: GameData, full: b
   const draws = options.filter((o) => o.startsWith('draw:'));
   const rest = options.filter((o) => !o.startsWith('road:') && !o.startsWith('redesign:') && !o.startsWith('draw:'));
   for (const id of rest) lines.push(`  ${id} — ${labelOf(state, id)}${warn(id)}`);
-  if (roads.length > 0) lines.push(`  road:<区画> — 道を描く(川の区画は橋): ${roads.join(' ')}`);
+  if (roads.length > 0) {
+    // 橋と丘は費用が違うので印を付ける(費用は着工のときに払う)。
+    const marked = roads.map((name) => {
+      const id = `road:${name}`;
+      const label = labelOf(state, id);
+      const cost = /費用 (\d+)/.exec(label)?.[1];
+      if (label.includes('橋')) return `${name}(橋${cost})`;
+      return cost === undefined || cost === String(data.constants.roadCost) ? name : `${name}(丘${cost})`;
+    });
+    lines.push(`  road:<区画> — 道を描く(既定の費用 ${data.constants.roadCost}): ${marked.join(' ')}`);
+  }
   if (redesigns.length > 0) lines.push(`  redesign:<区画> — 設計変更して実行: ${redesigns.join(' ')}`);
   if (view.pending?.kind === 'design' && view.self !== null) {
     for (const cardId of view.self.hand) {
@@ -217,7 +228,7 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
     out.push('', `いま終わった場合の自分の得点: 建物${score.buildings} 住宅の補正${score.houseBonus} 道${score.roads} 公募${score.contracts} 資金${score.money} 合計${score.total}`);
     if (view.events.length > 0) {
       out.push('', '直前の出来事:');
-      for (const e of view.events) out.push(`  ${eventText(data, size, e)}`);
+      for (const e of displayEvents(view.events, seat)) out.push(`  ${eventText(data, size, e)}`);
     }
   }
 

@@ -86,8 +86,15 @@ export const eventText = (data: GameData, size: number, event: GameEvent): strin
       return `${seatName(event.seat)} の ${event.itemId}: 設計変更で ${c(event.from)} から ${c(event.cell)} へ。${event.cardId === null ? what(event.what) : card(event.cardId)}を置いた(費用 ${event.cost})`;
     case 'evict':
       return `${seatName(event.seat)} は ${c(event.cell)} の ${seatName(event.victim)} の${card(event.cardId)}を立ち退かせた(立ち退き料 ${event.fee}${event.tenants.length > 0 ? `、入居者 ${event.tenants.join('・')} は募集へ` : ''})`;
-    case 'withdraw':
-      return `${seatName(event.seat)} の ${event.itemId} を撤回した${event.auto ? '(自動)' : ''}${event.causes.length > 0 ? `: ${event.causes.map((x) => CAUSE_NAME[x]).join('、')}` : ''}`;
+    case 'withdraw': {
+      const causes = event.causes.length > 0 ? `: ${event.causes.map((x) => CAUSE_NAME[x]).join('、')}` : '';
+      // 撤回しか選べなかった理由を添える(費用と公募は撤回だけの原因、それ以外は設計変更先も立ち退きもなかった)。
+      const why =
+        event.auto && !event.causes.includes('unaffordable') && !event.causes.includes('contract')
+          ? '(設計変更できる区画がなく、立ち退きも選べなかった)'
+          : '';
+      return `${seatName(event.seat)} の ${event.itemId} を撤回した${event.auto ? '(自動)' : ''}${causes}${why}`;
+    }
     case 'contract_gained':
       return `${seatName(event.seat)} は公募「${contractDef(data, event.key).name}」を得た`;
     case 'card_drawn':
@@ -115,4 +122,10 @@ export const eventText = (data: GameData, size: number, event: GameEvent): strin
     case 'game_over':
       return '終局';
   }
+};
+
+/** 席 seat に出す出来事の列。自分が引いたカードは個体IDの行だけにする(枚数の行と重ねない)。 */
+export const displayEvents = (events: readonly GameEvent[], seat: number): GameEvent[] => {
+  const ownDraws = new Set(events.filter((e) => e.type === 'card_drawn' && e.seat === seat).map((e) => (e.type === 'card_drawn' ? e.seat : -1)));
+  return events.filter((e) => !(e.type === 'cards_drawn' && ownDraws.has(e.seat) && e.count > 0));
 };

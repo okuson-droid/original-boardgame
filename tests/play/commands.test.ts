@@ -213,3 +213,29 @@ describe('記録の書き込みの食い違い', () => {
     expect(() => ctx.store.save('default', record, 3)).toThrow('記録の手数が 3 から 0 に変わっていた');
   });
 });
+
+describe('試遊を受けた改善', () => {
+  it('wait は、自分の前の手から後の出来事を先に出す', async () => {
+    const ctx = makeContext();
+    await run(ctx, 'new --players 3 --seed 99');
+    const order = stateOfRecord(JSON.parse(recordText(ctx))).order;
+    const [a, b] = order as [number, number];
+    await run(ctx, `move --seat ${a} declare done`);
+    const r = await run(ctx, `wait --seat ${b} --timeout 0`);
+    expect(r.out).toContain('あなたの前の手から後の出来事:');
+    expect(r.out).toContain(`席${a} は設計を終えた`);
+    // 他の席の宣言は設計フェイズの間は出さない。
+    expect(r.out).not.toContain(`席${a} は着工を宣言した`);
+  });
+
+  it('自分が引いたカードは、個体IDの行だけを出す', async () => {
+    const { displayEvents } = await import('../../tools/play/text');
+    const events = [
+      { visibleTo: 0, type: 'card_drawn', seat: 0, cardId: 'nagaya#1' },
+      { visibleTo: 'all', type: 'cards_drawn', seat: 0, count: 1 },
+      { visibleTo: 'all', type: 'cards_drawn', seat: 1, count: 1 },
+    ] as const;
+    expect(displayEvents([...events], 0).map((e) => e.type)).toEqual(['card_drawn', 'cards_drawn']);
+    expect(displayEvents([...events], 0).at(-1)).toMatchObject({ seat: 1 });
+  });
+});

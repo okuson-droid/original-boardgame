@@ -180,9 +180,10 @@ const startDesign = (state: GameState): void => {
 const startBuild = (state: GameState): void => {
   state.phase = 'build';
   const declared = state.order.filter((seat) => playerOf(state, seat).declared);
-  state.build = { queue: declared, current: null, step: 'plan' };
+  state.build = { queue: [...declared], current: null, step: 'plan' };
   emit(state, { type: 'phase', round: state.round, phase: 'build' });
-  emit(state, { type: 'declarations', seats: declared });
+  // 出来事には複製を入れる。queue はこの後の処理で先頭から取り除かれる。
+  emit(state, { type: 'declarations', seats: [...declared] });
 };
 
 const startFill = (state: GameState): void => {
@@ -217,16 +218,16 @@ const endConstruction = (state: GameState): void => {
   const arrived = state.preview;
   state.recruit.push(...arrived);
   state.preview = [];
-  emit(state, { type: 'tenants_arrived', tenantIds: arrived });
+  emit(state, { type: 'tenants_arrived', tenantIds: [...arrived] });
   // 5.3.3 上限を超えた分を、古い順に取り除く。
   const limit = state.config.players * constants.recruitLimitPerPlayer;
   const excess = Math.max(0, state.recruit.length - limit);
   const departed = state.recruit.splice(0, excess);
   state.departed.push(...departed);
-  if (departed.length > 0) emit(state, { type: 'tenants_departed', tenantIds: departed });
+  if (departed.length > 0) emit(state, { type: 'tenants_departed', tenantIds: [...departed] });
   // 5.3.4 新しい予告。
   state.preview = drawTenants(state, tenantsPerRound(state));
-  emit(state, { type: 'preview', tenantIds: state.preview });
+  emit(state, { type: 'preview', tenantIds: [...state.preview] });
   // 5.3.5 公募の公開。
   const { min, max } = constants.contractRevealRounds;
   if (state.round >= min && state.round <= max) {

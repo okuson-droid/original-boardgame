@@ -82,6 +82,16 @@ describe('受付順(10章)', () => {
     expect(s.order).toEqual([1, 3, 0, 2]);
   });
 
+  // 出来事の「着工の宣言」は、宣言した全員を受付順に並べる(最初に処理される席を含む)。
+  it('着工の宣言の出来事に、宣言した全員が入る', () => {
+    let s = setupGame({ players: 4 });
+    setRecruit(s, []);
+    putPlan(s, 2, { kind: 'road', cell: 'a2' });
+    s = declare(s, 0, 2);
+    while (s.phase === 'design') s = move(s, 'done');
+    expect(eventsOf(s, 'declarations')).toEqual([{ visibleTo: 'all', type: 'declarations', seats: [0, 2] }]);
+  });
+
   it('処理の途中の受付順', () => {
     let s = setupGame({ players: 4 });
     setRecruit(s, []);

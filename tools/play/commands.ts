@@ -22,7 +22,7 @@ import {
 import { refText } from './ref';
 import { renderShow } from './render';
 import { ConflictError, Store } from './store';
-import { eventText, seatName } from './text';
+import { displayEvents, eventText, seatName } from './text';
 
 export type Context = {
   readonly store: Store;
@@ -136,7 +136,23 @@ const seatOf = (args: Args, state: GameState, required = true): number | null =>
 const show = (loaded: Loaded, seat: number, ctx: Context, full: boolean): string =>
   renderShow(loaded.state, seat, ctx.data, { full, gameName: loaded.name, moveCount: loaded.record.moves.length });
 
-const visibleEvents = (state: GameState, seat: number): GameEvent[] => viewFor(state, seat).events;
+const visibleEvents = (state: GameState, seat: number): GameEvent[] => displayEvents(viewFor(state, seat).events, seat);
+
+/** 席 seat の直前の手より後に起きた、その席に見える出来事の文(他の席の手と自動で進んだ分)。 */
+const eventsSinceOwnMove = (record: ReplayRecord, seat: number, data: GameData, limit = 40): string[] => {
+  let state = createGame({ players: record.config.players, data }, record.seed);
+  let last = -1;
+  record.moves.forEach((m, i) => {
+    if (m.seat === seat) last = i;
+  });
+  const lines: string[] = [];
+  if (last < 0) for (const e of visibleEvents(state, seat)) lines.push(eventText(data, state.board.size, e));
+  record.moves.forEach((m, i) => {
+    state = applyMove(state, m.option);
+    if (i > last) for (const e of visibleEvents(state, seat)) lines.push(eventText(data, state.board.size, e));
+  });
+  return lines.length > limit ? [`(前の ${lines.length - limit} 件は log で見られる)`, ...lines.slice(-limit)] : lines;
+};
 
 const scoreTable = (state: GameState, seat: number | null): string => {
   const over = isGameOver(state);
@@ -245,6 +261,11 @@ const cmdMove = async (args: Args, ctx: Context): Promise<Result> => {
         break;
       }
       if (state.pending.player !== seat) {
+        // 入居の終了やパスが自動で済んでいたなら、続けて打った stop・pass は打たなくてよかっただけである。
+        if (applied > 0 && (id === 'stop' || id === 'pass')) {
+          lines.push(`${id} は打たなかった: 迎えられる組がなくなり、自動で済んでいた`);
+          continue;
+        }
         error = `${id}: 選択待ちは${seatName(state.pending.player)}にあり、${seatName(seat)}の番ではない`;
         break;
       }
@@ -290,7 +311,11 @@ const cmdWait = async (args: Args, ctx: Context): Promise<Result> => {
     const loaded = load(args, ctx);
     const seat = seatOf(args, loaded.state) as number;
     if (loaded.state.pending === null) return ok(`終局した。\n${scoreTable(loaded.state, seat)}`);
-    if (loaded.state.pending.player === seat) return ok(show(loaded, seat, ctx, args.bools.has('full')));
+    if (loaded.state.pending.player === seat) {
+      const since = eventsSinceOwnMove(loaded.record, seat, ctx.data);
+      const head = since.length === 0 ? '' : `あなたの前の手から後の出来事:\n${since.map((l) => `  ${l}`).join('\n')}\n\n`;
+      return ok(`${head}${show(loaded, seat, ctx, args.bools.has('full'))}`);
+    }
     if (ctx.now() - start >= timeoutSec * 1000) {
       return fail(`時間切れ(${timeoutSec}秒)。選択待ちは${seatName(loaded.state.pending.player)}にある。`, 2);
     }
