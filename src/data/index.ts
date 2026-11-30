@@ -1,16 +1,23 @@
 // データ層の公開の入口である。
 import { CARDS } from './cards';
-import { GAME_CONSTANTS } from './config';
+import { BOARD_GENERATION_CONSTANTS, GAME_CONSTANTS } from './config';
 import { CONTRACTS } from './contracts';
 import { canonicalJson, fnv1a64 } from './hash';
 import { TENANTS } from './tenants';
-import type { CardDef, ContractDef, GameConstants, TenantDef } from './types';
+import type {
+  BoardGenerationConstants,
+  CardDef,
+  ContractDef,
+  GameConstants,
+  TenantDef,
+} from './types';
 
 export * from './types';
 export { CARDS, type CardKey } from './cards';
 export { TENANTS, type TenantKey } from './tenants';
 export { CONTRACTS, type ContractKey } from './contracts';
 export {
+  BOARD_GENERATION_CONSTANTS,
   GAME_CONSTANTS,
   boardSizeFor,
   monumentCellsFor,
@@ -22,6 +29,7 @@ export { canonicalJson, fnv1a64 } from './hash';
 /** ゲームが使うデータ一式。 */
 export type GameData = {
   readonly constants: GameConstants;
+  readonly boardGeneration: BoardGenerationConstants;
   readonly cards: readonly CardDef[];
   readonly tenants: readonly TenantDef[];
   readonly contracts: readonly ContractDef[];
@@ -29,6 +37,7 @@ export type GameData = {
 
 export const GAME_DATA: GameData = {
   constants: GAME_CONSTANTS,
+  boardGeneration: BOARD_GENERATION_CONSTANTS,
   cards: CARDS,
   tenants: TENANTS,
   contracts: CONTRACTS,

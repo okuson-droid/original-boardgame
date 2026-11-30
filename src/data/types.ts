@@ -220,3 +220,16 @@ export type GameConstants = {
   /** 駅どうしの最小距離。 */
   readonly minStationDistance: number;
 };
+
+/**
+ * rules.md 3.3.2 の盤面の生成条件にある数値。13章の表にはないが、
+ * 数値をコードに直接書かないために、ここに持つ。
+ */
+export type BoardGenerationConstants = {
+  /** (a) 川の区画数の上限: 盤面の一辺 + この値。下限は盤面の一辺。 */
+  readonly riverLengthExtra: number;
+  /** (b) 各岸の区画数の下限: 盤面全体の区画数 ÷ この値以上。 */
+  readonly bankMinShareDivisor: number;
+  /** (d) 各駅に隣接する区画のうち、平地であるべき数の下限。 */
+  readonly stationMinPlainNeighbors: number;
+};

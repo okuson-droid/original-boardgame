@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_GENERATION_CONSTANTS,
   CARDS,
   CONTRACTS,
   DATA_VERSION,
@@ -165,6 +166,17 @@ describe('13章の数値', () => {
     expect(tenantsPerRoundFor(4)).toBe(4);
     expect(recruitLimitFor(3)).toBe(6);
     expect(recruitLimitFor(4)).toBe(8);
+  });
+});
+
+describe('3.3.2 の数値', () => {
+  // rules.md v0.1 3.3.2 (a)(b)(d): 盤面の生成条件の数値が config.ts にある。
+  it('すべての項目が rules.md の値で入っている', () => {
+    expect(BOARD_GENERATION_CONSTANTS).toEqual({
+      riverLengthExtra: 4, // (a) 川の区画数は一辺以上、一辺+4以下
+      bankMinShareDivisor: 4, // (b) どちらの岸も盤面全体の4分の1以上
+      stationMinPlainNeighbors: 2, // (d) 駅に隣接する平地が2つ以上
+    });
   });
 });
 

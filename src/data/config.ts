@@ -1,5 +1,5 @@
 // rules.md v0.1 13章の調整用の数値である。
-import type { GameConstants, PlayerCount } from './types';
+import type { BoardGenerationConstants, GameConstants, PlayerCount } from './types';
 
 export const GAME_CONSTANTS = {
   playerCount: { min: 3, max: 4 },
@@ -29,6 +29,13 @@ export const GAME_CONSTANTS = {
   monumentCells: { 3: 3, 4: 4 },
   minStationDistance: 5,
 } as const satisfies GameConstants;
+
+/** rules.md v0.1 3.3.2 の盤面の生成条件の数値。 */
+export const BOARD_GENERATION_CONSTANTS = {
+  riverLengthExtra: 4,
+  bankMinShareDivisor: 4,
+  stationMinPlainNeighbors: 2,
+} as const satisfies BoardGenerationConstants;
 
 /** 盤面の一辺の区画数(3.1.1、13章)。 */
 export const boardSizeFor = (players: PlayerCount, constants: GameConstants = GAME_CONSTANTS): number =>
