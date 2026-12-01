@@ -237,6 +237,10 @@ export type GameConstants = {
   readonly redesignMaxDistance: number;
   /** 資金の得点(11.6)の上限。0 なら上限なし。 */
   readonly moneyPointsMax: number;
+  /** 着工したプレイヤーの入居(9.2)で迎えられるのは、その着工で建てた建物だけ。false なら自分の空きのどれでも。 */
+  readonly builderIntakeNewOnly: boolean;
+  /** 設計フェイズに、この額の資金を払って行動力を1増やせる(1ラウンドに1回)。0 ならできない。 */
+  readonly extraActionCost: number;
 };
 
 /**

@@ -18,12 +18,13 @@ const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: 
 
 export const VARIANTS: Readonly<Record<string, Variant>> = {
   base: { label: '基準(いまの src/data)', apply: (d) => d },
-  v05: { label: 'v0.5 に戻す(T-012・T-013 を外す)', apply: constants({ moneyPointsMax: 0, redesignMaxDistance: 0 }) },
+  v06: { label: 'v0.6 に戻す(T-014・T-015 を外す)', apply: constants({ builderIntakeNewOnly: false, extraActionCost: 0 }) },
+  v05: { label: 'v0.5 に戻す(T-012・T-013 を外す)', apply: constants({ moneyPointsMax: 0, redesignMaxDistance: 0, builderIntakeNewOnly: false, extraActionCost: 0 }) },
   v04: {
     label: 'v0.4 に戻す(T-010・T-011 を外す)',
     apply: (d) => ({
       ...d,
-      constants: { ...d.constants, contractPoints: 4, moneyPointsMax: 0, redesignMaxDistance: 0 },
+      constants: { ...d.constants, contractPoints: 4, moneyPointsMax: 0, redesignMaxDistance: 0, builderIntakeNewOnly: false, extraActionCost: 0 },
       tenants: d.tenants.map((t) =>
         t.key === 'student' ? { ...t, copies: 6 } : t.key === 'manufacturer' || t.key === 'warehousing' ? { ...t, copies: 2 } : t,
       ),
@@ -138,6 +139,9 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
   },
   money4b: { label: '資金4につき1点', apply: constants({ moneyPerPoint: 4 }) },
   money5: { label: '資金5につき1点', apply: constants({ moneyPerPoint: 5 }) },
+  intakeNew: { label: '着工したプレイヤーの入居は、その着工で建てた建物だけ', apply: constants({ builderIntakeNewOnly: true }) },
+  buy4: { label: '資金4で行動力を1増やせる(1ラウンドに1回)', apply: constants({ extraActionCost: 4 }) },
+  buy6: { label: '資金6で行動力を1増やせる(1ラウンドに1回)', apply: constants({ extraActionCost: 6 }) },
   moneyCap10: { label: '資金の得点は10点まで', apply: constants({ moneyPointsMax: 10 }) },
   redesign2: { label: '設計変更の行き先は、もとの区画から2区画以内', apply: constants({ redesignMaxDistance: 2 }) },
   redesign3: { label: '設計変更の行き先は、もとの区画から3区画以内', apply: constants({ redesignMaxDistance: 3 }) },

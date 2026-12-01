@@ -105,6 +105,14 @@ const designMove = (s: GameState, seat: number, profile: Profile, rng: { s: numb
   if (player === undefined) return 'done';
   const spend = player.money + s.config.data.constants.baseIncome - planCost(s, seat) - profile.reserve;
 
+  // 資金で行動力を買う: 使い道のない資金が貯まっていて、行動力を使い切ったが、まだ良い手が残っているとき。
+  // 得点にならない資金(資金の得点の上限を超えた分)で買う。
+  const c = s.config.data.constants;
+  const capMoney = c.moneyPointsMax > 0 ? c.moneyPointsMax * c.moneyPerPoint : Number.POSITIVE_INFINITY;
+  if (options.includes('buy') && player.ap === 0 && player.money - planCost(s, seat) - c.extraActionCost >= capMoney - 6) {
+    // 行動力0では描く手が選択肢に出ないので、手札か設計中の建物があることで代える。
+    if (player.hand.length > 0 || player.drafts.length > 0) return 'buy';
+  }
   const contract = options.find((o) => o.startsWith('contract:'));
   if (contract !== undefined && profile.contract) return contract;
 

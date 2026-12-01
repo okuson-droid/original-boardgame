@@ -50,6 +50,8 @@ export type PlayerState = {
   declared: boolean;
   designDone: boolean;
   contracts: string[];
+  /** このラウンドに資金で行動力を増やしたか(extraActionCost)。 */
+  boughtAction?: boolean;
 };
 
 /** 設計フェイズ開始時の公開の値(decisions.md I-001)。 */
@@ -69,6 +71,8 @@ export type BuildProgress = {
   current: number | null;
   /** 処理中のプレイヤーの段階。 */
   step: 'plan' | 'intake';
+  /** 処理中のプレイヤーの着工を始めた時点の、街に建った順の通し番号(builderIntakeNewOnly で使う)。 */
+  startOrder?: number;
 };
 
 /** 空きへの入居の進み具合(9.3)。 */
@@ -90,6 +94,7 @@ export type EventBody =
   | { type: 'design_work'; seat: number; itemId: string; progress: number }
   | { type: 'design_contract'; seat: number; itemId: string; key: string }
   | { type: 'design_declare'; seat: number }
+  | { type: 'design_buy'; seat: number; cost: number }
   | { type: 'design_cancel'; seat: number; itemId: string; cardId: string | null }
   | { type: 'design_done'; seat: number }
   | { type: 'declarations'; seats: number[] }

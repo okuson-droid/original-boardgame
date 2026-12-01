@@ -65,6 +65,8 @@ export const labelOf = (state: GameState, option: Option | string): string => {
       const def = contractDefOf(state, a ?? '');
       return `公募「${def.name}」に応じる(行動力1、条件: ${def.text})`;
     }
+    case 'buy':
+      return `資金 ${state.config.data.constants.extraActionCost} を払って行動力を1増やす(1ラウンドに1回)`;
     case 'declare':
       return `着工を宣言する(行動力${state.config.data.constants.declareActionCost})`;
     case 'cancel':

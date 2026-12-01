@@ -1,4 +1,4 @@
-// rules.md v0.2〜v0.6 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
+// rules.md v0.2〜v0.7 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
 import { describe, expect, it } from 'vitest';
 import type { GameData } from '../../src/data';
 import { cardCells, scoreNow } from '../../src/game';
@@ -154,5 +154,33 @@ describe('v0.6 の規則', () => {
     // a2 から b1 は2区画、d5・e4 は6区画。
     expect(run(0)).toEqual(['redesign:b1', 'redesign:d5', 'redesign:e4']);
     expect(run(3)).toEqual(['redesign:b1']);
+  });
+});
+
+describe('v0.7 の規則', () => {
+  // rules.md v0.7 9.2.1: 着工したプレイヤーの入居で迎えられるのは、今回の着工で建てた建物だけ。
+  it('着工の直後の入居は、今回建てた建物だけ', () => {
+    let s = setupGame({ data: withRules({ builderIntakeNewOnly: true }) });
+    putRoad(s, 'a2', 0);
+    putBuilding(s, 'a3', 0, 'nagaya#1'); // 前から空いている長屋
+    setRecruit(s, ['student#1', 'student#2']);
+    putPlan(s, 0, { kind: 'building', cardId: 'nagaya#2', cell: 'b2' });
+    const p = s.players[0];
+    if (p !== undefined) p.declared = true;
+    s = finishDesign(refresh(s));
+    s = move(s, 'exec');
+    expect(s.pending?.kind).toBe('intake');
+    expect(s.pending?.options).toEqual(['take:student#1:b2', 'take:student#2:b2', 'stop']);
+  });
+
+  // rules.md v0.7 6.7: 資金6を払って行動力を1増やす。1ラウンドに1回。
+  it('資金で行動力を増やす', () => {
+    let s = setupGame({ data: withRules({ extraActionCost: 6 }) });
+    expect(s.pending?.options).toContain('buy');
+    s = move(s, 'buy');
+    expect(s.players[0]).toMatchObject({ money: 8 - 6, ap: 4 });
+    expect(s.pending?.options).not.toContain('buy');
+    const off = setupGame();
+    expect(off.pending?.options).not.toContain('buy');
   });
 });

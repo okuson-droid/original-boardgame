@@ -2,7 +2,7 @@
 import { parseCell } from './cells';
 import type { Cell, GameState, Option } from './types';
 
-export type ButtonName = 'declare' | 'done' | 'exec' | 'withdraw' | 'evict' | 'stop' | 'pass';
+export type ButtonName = 'declare' | 'done' | 'exec' | 'withdraw' | 'evict' | 'stop' | 'pass' | 'buy';
 
 export type Target =
   | { readonly type: 'cell'; readonly cell: Cell }
@@ -12,7 +12,7 @@ export type Target =
   | { readonly type: 'contract'; readonly key: string }
   | { readonly type: 'button'; readonly name: ButtonName };
 
-const BUTTONS: readonly string[] = ['declare', 'done', 'exec', 'withdraw', 'evict', 'stop', 'pass'];
+const BUTTONS: readonly string[] = ['declare', 'done', 'exec', 'withdraw', 'evict', 'stop', 'pass', 'buy'];
 
 const idOf = (option: Option | string): string => (typeof option === 'string' ? option : option.id);
 

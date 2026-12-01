@@ -164,6 +164,7 @@ const startDesign = (state: GameState): void => {
     player.ap = actionPointsPerRound;
     player.declared = false;
     player.designDone = false;
+    if (player.boughtAction !== undefined) player.boughtAction = false;
   }
   state.designOrder = [...state.order];
   state.designIndex = 0;
@@ -281,6 +282,8 @@ const designOptions = (state: GameState, seat: number): string[] => {
     }
     if (!player.declared && player.ap >= state.config.data.constants.declareActionCost) options.push('declare');
   }
+  const buyCost = state.config.data.constants.extraActionCost;
+  if (buyCost > 0 && player.boughtAction !== true && player.money >= buyCost) options.push('buy');
   for (const item of player.plan) options.push(`cancel:${item.id}`);
   for (const draft of player.drafts) options.push(`cancel:${draft.id}`);
   options.push('done');
@@ -319,6 +322,7 @@ export const advance = (state: GameState): void => {
         }
         build.current = next;
         build.step = 'plan';
+        build.startOrder = state.nextOrder;
         emit(state, { type: 'build_start', seat: next });
       }
       const seat = build.current;
@@ -350,7 +354,14 @@ export const advance = (state: GameState): void => {
         state.pending = { player: seat, kind: 'conflict', options };
         return;
       }
-      const takes = takeOptions(state, seat);
+      // builderIntakeNewOnly: 着工したプレイヤーの入居は、この着工で建てた建物だけ(残りの空きは空きへの入居で)。
+      const startOrder = build.startOrder ?? 0;
+      const takes = takeOptions(state, seat).filter((id) => {
+        if (!state.config.data.constants.builderIntakeNewOnly) return true;
+        const cell = parseCell(id.split(':')[2] ?? '', state.board.size);
+        const s = cell === null ? null : state.city[cell];
+        return s?.kind === 'building' && s.order >= startOrder;
+      });
       if (takes.length === 0) {
         emit(state, { type: 'intake_end', seat, auto: true });
         finishBuilder(state, seat);
@@ -575,6 +586,14 @@ const applyDesign = (state: GameState, seat: number, optionId: string): void => 
       player.ap -= 1;
       player.plan.push({ id, kind: 'contract', key });
       emit(state, { type: 'design_contract', seat, itemId: id, key }, seat);
+      return;
+    }
+    case 'buy': {
+      const cost = state.config.data.constants.extraActionCost;
+      player.money -= cost;
+      player.ap += 1;
+      player.boughtAction = true;
+      emit(state, { type: 'design_buy', seat, cost });
       return;
     }
     case 'declare': {

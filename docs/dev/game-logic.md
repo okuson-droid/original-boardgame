@@ -1,6 +1,6 @@
 # ゲームロジック
 
-- 準拠するルール: `rules.md` v0.6
+- 準拠するルール: `rules.md` v0.7
 - 実装: `src/game/`(公開の入口は `src/game/index.ts`)
 - 現在の段階: 第3段階まで。全カード・全入居者・全公募で対局できる。
 
@@ -67,7 +67,7 @@
 
 | `kind` | 場面 | 選択肢 |
 | --- | --- | --- |
-| `design` | 設計フェイズ(5.1、6章) | `road:<区画>`、`draw:<カードの個体ID>:<区画>`、`work:<設計中の建物のID>`、`contract:<公募のキー>`、`declare`、`cancel:<図面の項目のID>`、`done` |
+| `design` | 設計フェイズ(5.1、6章) | `road:<区画>`、`draw:<カードの個体ID>:<区画>`、`work:<設計中の建物のID>`、`contract:<公募のキー>`、`buy`(v0.7)、`declare`、`cancel:<図面の項目のID>`、`done` |
 | `execute` | 着工で実行できる行動(8.3.1) | `exec`、`withdraw` |
 | `conflict` | 衝突(8.5) | `withdraw`、`redesign:<区画>`、`evict` |
 | `intake` | 着工したプレイヤーの入居(9.2) | `take:<入居者の個体ID>:<区画>`、`stop` |
@@ -181,7 +181,7 @@
 - `tests/fixtures/data/full.ts` — 第3段階の時点の `src/data/` の写し。`src/data/` を調整しても変わらない。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では走らせるが、失敗しても公開を止めない。
 
-## v0.2〜v0.6 の規則の切り替え
+## v0.2〜v0.7 の規則の切り替え
 
 v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-025・I-027)。テストの固定データは v0.1 の値(無効)である。
 
@@ -196,3 +196,5 @@ v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-0
 | `roadPointsOwnBuildingsOnly` | 道の得点は自分の建物だけを数える(11.4) | `scoring.ts` |
 | `redesignMaxDistance` | 設計変更の行き先は、もとの区画からこの区画数以内(8.6.2)。0 なら制限しない | `rules.ts` の `redesignCells` |
 | `moneyPointsMax` | 資金の得点の上限(11.6)。0 なら上限なし | `scoring.ts` |
+| `builderIntakeNewOnly` | 着工したプレイヤーの入居(9.2)で迎えられるのは、今回の着工で建てた建物だけ | `engine.ts` の `advance`(`BuildProgress.startOrder` と、建物の `order` を比べる) |
+| `extraActionCost` | 設計フェイズに、この額の資金で行動力を1増やせる(6.7。1ラウンドに1回)。0 ならできない | `engine.ts`。選択肢 `buy`、出来事 `design_buy` |

@@ -47,6 +47,7 @@ export const refText = (data: GameData, topicWord: string | undefined, filter: s
         `  道の費用 ${c.roadCost}・橋の費用 ${c.bridgeCost}・丘の割増 ${c.hillSurcharge}・設計変更の追加費用 ${c.redesignSurcharge}・立ち退き料の上乗せ ${c.evictionPremium}(カードの費用に足す。丘の割増は含めない)`,
         `  資金 ${c.moneyPerPoint} につき1点(端数は切り捨て)${c.moneyPointsMax > 0 ? `。資金の得点は ${c.moneyPointsMax} 点まで` : ''}`,
         `  設計変更の行き先: ${c.redesignMaxDistance > 0 ? `もとの区画から ${c.redesignMaxDistance} 区画以内` : '制限なし'}・道1つの得点の上限 ${c.roadPointsMaxPerRoad > 0 ? c.roadPointsMaxPerRoad : 'なし'}`,
+        `  行動力を増やす費用: ${c.extraActionCost > 0 ? `資金 ${c.extraActionCost}(1ラウンドに1回)` : 'できない'}・着工の直後の入居: ${c.builderIntakeNewOnly ? '今回建てた建物だけ' : '自分の空きのどれでも'}`,
         `  駅に隣接する区画の建物: ${c.noBuildingsNextToStation ? '建てられない' : '建てられる'}・収入フェイズの始めの受付順の入れ替え: ${c.rotateOrderEachRound ? '先頭を最後尾へ' : 'なし'}`,
         `  盤面の一辺 3人で${c.boardSize[3]}・4人で${c.boardSize[4]}・丘 ${c.hillCells.min}〜${c.hillCells.max}区画・史跡 3人で${c.monumentCells[3]}・4人で${c.monumentCells[4]}・駅どうしの最小距離 ${c.minStationDistance}`,
       ].join('\n');
