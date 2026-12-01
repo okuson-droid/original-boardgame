@@ -5,6 +5,7 @@ import type { GameData } from '../../src/data';
 import {
   cardCells,
   cellName,
+  parseCell,
   contractStatus,
   fitCells,
   labelOf,
@@ -30,7 +31,13 @@ import {
   tenantSummary,
 } from './text';
 
-export type ShowOptions = { readonly full?: boolean; readonly gameName?: string; readonly moveCount?: number };
+export type ShowOptions = {
+  readonly full?: boolean;
+  /** 短くした形。手札・募集・公募を1行ずつ短くし、変わりにくい説明を省く。 */
+  readonly brief?: boolean;
+  readonly gameName?: string;
+  readonly moveCount?: number;
+};
 
 const TERRAIN_SYMBOL = { plain: '. ', river: '~ ', hill: '^ ', monument: '* ', station: '@ ' } as const;
 
@@ -115,15 +122,29 @@ const optionLines = (state: GameState, view: PlayerView, data: GameData, full: b
     });
     lines.push(`  road:<区画> — 道を描く(既定の費用 ${data.constants.roadCost}): ${marked.join(' ')}`);
   }
-  if (redesigns.length > 0) lines.push(`  redesign:<区画> — 設計変更して実行: ${redesigns.join(' ')}`);
-  if (view.pending?.kind === 'design' && view.self !== null) {
+  if (redesigns.length > 0) {
+    // 区画ごとに、費用と追加費用の合計を添える。
+    const marked = redesigns.map((name) => {
+      const match = /費用 (\d+) \+ 追加 (\d+)/.exec(labelOf(state, `redesign:${name}`));
+      return match === null ? name : `${name}(計${Number(match[1]) + Number(match[2])})`;
+    });
+    lines.push(`  redesign:<区画> — 設計変更して実行(括弧は払う額): ${marked.join(' ')}`);
+  }
+  if (view.pending?.kind === 'design' && view.self !== null && (view.self.ap < 1 || draws.length === 0) && view.self.hand.length > 0) {
+    lines.push(`  (手札の建物は描けない — ${view.self.ap < 1 ? '行動力が残っていない' : '重ね図で、つながりの決まりを満たす空き区画がない'})`);
+  } else if (view.pending?.kind === 'design' && view.self !== null) {
     for (const cardId of view.self.hand) {
       const cells = draws.filter((o) => o.startsWith(`draw:${cardId}:`)).map((o) => o.split(':')[2] ?? '');
       const name = cardDef(data, cardId).name;
       if (cells.length > 0) {
         const risky = cells.filter((c) => optionPitfalls(state, seat, `draw:${cardId}:${c}`).length > 0);
+        // 丘の区画は費用が増えるので印を付ける。
+        const marked = cells.map((c) => {
+          const cell = parseCell(c, view.board.size);
+          return cell !== null && view.board.terrain[cell] === 'hill' ? `${c}(丘)` : c;
+        });
         lines.push(
-          `  draw:${cardId}:<区画> — ${name}: ${cells.join(' ')}${risky.length > 0 ? `  ⚠ ${risky.join(' ')} は駅に隣接する最後の空き区画` : ''}`,
+          `  draw:${cardId}:<区画> — ${name}: ${marked.join(' ')}${risky.length > 0 ? `  ⚠ ${risky.join(' ')} は駅に隣接する最後の空き区画` : ''}`,
         );
       } else {
         lines.push(`  (${cardId} ${name}: 描ける区画がない — ${noCellReason(state, view, data, cardId)})`);
@@ -147,6 +168,7 @@ const noCellReason = (state: GameState, view: PlayerView, data: GameData, cardId
 export const renderShow = (state: GameState, seat: number, data: GameData, options: ShowOptions = {}): string => {
   const view = viewFor(state, seat);
   const full = options.full ?? false;
+  const brief = !full && (options.brief ?? false);
   const size = view.board.size;
   const out: string[] = [];
   const me = view.players[seat];
@@ -163,13 +185,22 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
     out.push(`自分: 資金 ${me.money}・行動力 ${view.self.ap}・着工の宣言 ${view.self.declared ? 'あり' : 'なし'}・得た公募 ${me.contracts.length}件`);
   }
   for (const p of standingPitfalls(state, seat)) out.push(`⚠ ${p.message}`);
+  if (view.self !== null && !view.self.declared) {
+    const skipped = overlay(state, seat).filter((e) => e.source === 'plan' && !e.applied);
+    if (skipped.length > 0) {
+      out.push(`⚠ 図面のうち、重ね図で飛ばされる項目がある(${skipped.map((e) => `${e.itemId}: ${REASON_TEXT[e.reason ?? 'occupied']}`).join('、')})`);
+    }
+  }
 
   out.push('', '盤面:', ...boardLines(state, view, data));
   if (full) out.push('', BOARD_LEGEND);
 
   if (view.self !== null) {
     out.push('', `手札(${view.self.hand.length}枚):`);
-    for (const id of view.self.hand) out.push(`  ${id} ${cardSummary(cardDef(data, id))}`);
+    for (const id of view.self.hand) {
+      const def = cardDef(data, id);
+      out.push(brief ? `  ${id} ${def.name} 費用${def.cost} 行動${def.actions} 得点${def.points}` : `  ${id} ${cardSummary(def)}`);
+    }
     const entries = overlay(state, seat);
     out.push('', `図面(${view.self.plan.length}件):`);
     for (const item of view.self.plan) {
@@ -198,7 +229,9 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
   const tenantLine = (id: string) => {
     const cells = fitCells(state, seat, id);
     const mark = cells.length > 0 ? `* ` : '  ';
-    return `  ${mark}${id} ${tenantSummary(tenantDef(data, id))}${cells.length > 0 && full ? `(迎えられる区画: ${cells.map((c) => cellName(c, size)).join(' ')})` : ''}`;
+    const def = tenantDef(data, id);
+    const body = brief ? `${def.name} 家賃${def.rent}` : tenantSummary(def);
+    return `  ${mark}${id} ${body}${cells.length > 0 && full ? `(迎えられる区画: ${cells.map((c) => cellName(c, size)).join(' ')})` : ''}`;
   };
   out.push('', `募集(${view.recruit.length}人、古い順。* は自分の空きに迎えられる):`);
   for (const id of view.recruit) out.push(tenantLine(id));
@@ -209,7 +242,7 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
   for (const c of contractStatus(state, seat)) {
     const owner = c.owner === null ? '未取得' : `${seatName(c.owner)}が取得`;
     const mine = c.owner === null ? `・重ね図で${c.satisfied ? '満たす' : `満たさない(${c.detail})`}` : '';
-    out.push(`  ${c.key} ${c.name}: ${c.text} — ${owner}${mine}`);
+    out.push(brief ? `  ${c.key} — ${owner}${mine}` : `  ${c.key} ${c.name}: ${c.text} — ${owner}${mine}`);
   }
 
   out.push('', '他の席:');

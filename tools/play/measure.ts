@@ -8,13 +8,13 @@ import { renderShow } from './render';
 
 type Stat = { count: number; total: number; max: number };
 
-export const measure = (players: 3 | 4, seed: number, full: boolean): Map<PendingKind, Stat> => {
+export const measure = (players: 3 | 4, seed: number, mode: 'short' | 'full' | 'brief'): Map<PendingKind, Stat> => {
   const stats = new Map<PendingKind, Stat>();
   const rng = createRng(seed * 7919 + 17);
   let state = createGame({ players, data: GAME_DATA }, seed);
   while (!isGameOver(state) && state.pending !== null) {
     const { player, kind, options } = state.pending;
-    const length = renderShow(state, player, GAME_DATA, { full }).length;
+    const length = renderShow(state, player, GAME_DATA, { full: mode === 'full', brief: mode === 'brief' }).length;
     const stat = stats.get(kind) ?? { count: 0, total: 0, max: 0 };
     stats.set(kind, { count: stat.count + 1, total: stat.total + length, max: Math.max(stat.max, length) });
     const withoutCancel = options.filter((o) => !o.startsWith('cancel:'));
@@ -38,8 +38,9 @@ if (isMain) {
     [3, 1],
     [4, 2],
   ] as const) {
-    out.push(table(`${players}人・シード ${seed}・短い形`, measure(players, seed, false)), '');
-    out.push(table(`${players}人・シード ${seed}・--full`, measure(players, seed, true)), '');
+    out.push(table(`${players}人・シード ${seed}・短い形`, measure(players, seed, 'short')), '');
+    out.push(table(`${players}人・シード ${seed}・--brief`, measure(players, seed, 'brief')), '');
+    out.push(table(`${players}人・シード ${seed}・--full`, measure(players, seed, 'full')), '');
   }
   process.stdout.write(`${out.join('\n')}`);
 }

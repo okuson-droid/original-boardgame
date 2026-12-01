@@ -45,10 +45,10 @@ export const HELP = `使い方: npm run play -- <コマンド> [オプション]
 すべてのコマンドに --game <名前>(省略時は直前に作るか resume した対局)と --seat <席> を付けられる。
 
   new --players <3|4> [--seed <数>] [--game <名前>] [--force]   対局を作る
-  show --seat <席> [--full]                                    その席から見た局面と選択肢
+  show --seat <席> [--full|--brief]                            その席から見た局面と選択肢(--brief は短くした形)
   move --seat <席> <選択肢ID>... [--then-wait]                  選択肢を順に打つ
   move --seat <席> --dry-run <ID>... [--or <ID>...]...         打たずに下見する(複数案を並べられる)
-  wait --seat <席> [--timeout <秒>] [--full]                    その席の番か終局まで待つ(既定 600 秒)
+  wait --seat <席> [--timeout <秒>] [--full|--brief]            その席の番か終局まで待つ(既定 600 秒)
   ref <カード|入居者|公募|数値|地形> [名前]                     データと早見表
   resume --game <名前>                                         保存した記録から再開する
   undo --seat <席>                                             直前の自分の1手を取り消す(チェックポイントを越えない)
@@ -70,7 +70,7 @@ type Args = {
 };
 
 const VALUE_FLAGS = new Set(['game', 'seat', 'players', 'seed', 'timeout', 'round']);
-const BOOL_FLAGS = new Set(['full', 'dry-run', 'then-wait', 'help', 'force']);
+const BOOL_FLAGS = new Set(['full', 'brief', 'dry-run', 'then-wait', 'help', 'force']);
 
 export const parseArgs = (argv: readonly string[]): Args => {
   const values = new Map<string, string>();
@@ -133,8 +133,13 @@ const seatOf = (args: Args, state: GameState, required = true): number | null =>
   return seat;
 };
 
-const show = (loaded: Loaded, seat: number, ctx: Context, full: boolean): string =>
-  renderShow(loaded.state, seat, ctx.data, { full, gameName: loaded.name, moveCount: loaded.record.moves.length });
+const show = (loaded: Loaded, seat: number, ctx: Context, args: Args): string =>
+  renderShow(loaded.state, seat, ctx.data, {
+    full: args.bools.has('full'),
+    brief: args.bools.has('brief'),
+    gameName: loaded.name,
+    moveCount: loaded.record.moves.length,
+  });
 
 const visibleEvents = (state: GameState, seat: number): GameEvent[] => displayEvents(viewFor(state, seat).events, seat);
 
@@ -296,7 +301,7 @@ const cmdMove = async (args: Args, ctx: Context): Promise<Result> => {
       const waited = await cmdWait(args, ctx);
       return { code: waited.code, out: `${lines.join('\n')}\n\n${waited.out}` };
     }
-    if (state.pending?.player === seat) lines.push('', show(after, seat, ctx, args.bools.has('full')));
+    if (state.pending?.player === seat) lines.push('', show(after, seat, ctx, args));
     else if (state.pending === null) lines.push('', '終局した。', scoreTable(state, seat));
     else lines.push(`選択待ちは${seatName(state.pending.player)}に移った。自分の番を待つなら wait --seat ${seat}。`);
     return { code: error === null ? 0 : 1, out: lines.join('\n') };
@@ -310,11 +315,15 @@ const cmdWait = async (args: Args, ctx: Context): Promise<Result> => {
   for (;;) {
     const loaded = load(args, ctx);
     const seat = seatOf(args, loaded.state) as number;
-    if (loaded.state.pending === null) return ok(`終局した。\n${scoreTable(loaded.state, seat)}`);
+    if (loaded.state.pending === null) {
+      const since = eventsSinceOwnMove(loaded.record, seat, ctx.data);
+      const head = since.length === 0 ? '' : `あなたの前の手から後の出来事:\n${since.map((l) => `  ${l}`).join('\n')}\n\n`;
+      return ok(`${head}終局した。\n${scoreTable(loaded.state, seat)}`);
+    }
     if (loaded.state.pending.player === seat) {
       const since = eventsSinceOwnMove(loaded.record, seat, ctx.data);
       const head = since.length === 0 ? '' : `あなたの前の手から後の出来事:\n${since.map((l) => `  ${l}`).join('\n')}\n\n`;
-      return ok(`${head}${show(loaded, seat, ctx, args.bools.has('full'))}`);
+      return ok(`${head}${show(loaded, seat, ctx, args)}`);
     }
     if (ctx.now() - start >= timeoutSec * 1000) {
       return fail(`時間切れ(${timeoutSec}秒)。選択待ちは${seatName(loaded.state.pending.player)}にある。`, 2);
@@ -335,7 +344,7 @@ const cmdUndo = (args: Args, ctx: Context): Result => {
     return fail(`直前の手 ${last.option} はチェックポイント(${checkpointReason(before, applyMove(before, last.option))})なので取り消せない`);
   }
   ctx.store.save(loaded.name, rest, loaded.record.moves.length);
-  return ok(`取り消した: ${last.option}\n\n${show({ ...loaded, record: rest, state: before }, seat, ctx, false)}`);
+  return ok(`取り消した: ${last.option}\n\n${show({ ...loaded, record: rest, state: before }, seat, ctx, args)}`);
 };
 
 const cmdLog = (args: Args, ctx: Context): Result => {
@@ -391,7 +400,7 @@ export const runCommand = async (argv: readonly string[], ctx: Context): Promise
         return cmdNew(args, ctx);
       case 'show': {
         const loaded = load(args, ctx);
-        return ok(show(loaded, seatOf(args, loaded.state) as number, ctx, args.bools.has('full')));
+        return ok(show(loaded, seatOf(args, loaded.state) as number, ctx, args));
       }
       case 'move':
         return await cmdMove(args, ctx);

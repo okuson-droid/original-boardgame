@@ -184,7 +184,7 @@ describe('コマンドだけを使う乱択の打ち手', () => {
         let mine: { seat: number; out: string } | null = null;
         for (let seat = 0; seat < players && mine === null; seat += 1) {
           const r = await run(ctx, `wait --seat ${seat} --timeout 0 --full`);
-          if (r.out.startsWith('終局した')) {
+          if (r.out.includes('終局した。\n最終得点')) {
             expect(r.out).toContain('最終得点');
             const exported = await run(ctx, 'export');
             expect(exported.code, exported.out).toBe(0);
