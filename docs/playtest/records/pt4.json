@@ -1,0 +1,834 @@
+{
+ "format": 1,
+ "dataVersion": "228467711d4e0d5e",
+ "config": {
+  "players": 4
+ },
+ "seed": 1859400192,
+ "moves": [
+  {
+   "seat": 2,
+   "option": "road:i9"
+  },
+  {
+   "seat": 2,
+   "option": "draw:workshop#5:j9"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "road:i9"
+  },
+  {
+   "seat": 3,
+   "option": "road:i8"
+  },
+  {
+   "seat": 3,
+   "option": "draw:warehouse#3:j8"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "road:i9"
+  },
+  {
+   "seat": 0,
+   "option": "draw:workshop#3:j9"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "road:b2"
+  },
+  {
+   "seat": 1,
+   "option": "draw:workshop#6:c2"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "take:wholesaler#2:j9"
+  },
+  {
+   "seat": 0,
+   "option": "redesign:i8"
+  },
+  {
+   "seat": 0,
+   "option": "redesign:j8"
+  },
+  {
+   "seat": 0,
+   "option": "take:workshop_owner#5:j8"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "draw:store#5:h8"
+  },
+  {
+   "seat": 2,
+   "option": "contract:temple_town"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "draw:store#3:h8"
+  },
+  {
+   "seat": 0,
+   "option": "contract:temple_town"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "draw:park#2:b1"
+  },
+  {
+   "seat": 1,
+   "option": "road:c3"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "cancel:d1"
+  },
+  {
+   "seat": 3,
+   "option": "cancel:d2"
+  },
+  {
+   "seat": 3,
+   "option": "draw:nagaya#12:i7"
+  },
+  {
+   "seat": 3,
+   "option": "road:h7"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "take:teahouse_keeper#1:h8"
+  },
+  {
+   "seat": 0,
+   "option": "withdraw"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 3,
+   "option": "exec"
+  },
+  {
+   "seat": 3,
+   "option": "exec"
+  },
+  {
+   "seat": 3,
+   "option": "take:craftsman#2:i7"
+  },
+  {
+   "seat": 0,
+   "option": "road:g8"
+  },
+  {
+   "seat": 0,
+   "option": "draw:nagaya#5:g9"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "draw:warehouse#1:d3"
+  },
+  {
+   "seat": 1,
+   "option": "work:b5"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "road:g8"
+  },
+  {
+   "seat": 3,
+   "option": "draw:nagaya#11:g9"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "road:g8"
+  },
+  {
+   "seat": 2,
+   "option": "draw:apartment#3:g9"
+  },
+  {
+   "seat": 2,
+   "option": "work:c6"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "take:office_worker#4:g9"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "take:wholesaler#1:d3"
+  },
+  {
+   "seat": 3,
+   "option": "redesign:f9"
+  },
+  {
+   "seat": 3,
+   "option": "redesign:f10"
+  },
+  {
+   "seat": 3,
+   "option": "take:student#4:f10"
+  },
+  {
+   "seat": 0,
+   "option": "draw:store#8:f8"
+  },
+  {
+   "seat": 0,
+   "option": "draw:nagaya#10:g7"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "road:d2"
+  },
+  {
+   "seat": 1,
+   "option": "road:d1"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "draw:market#3:f8"
+  },
+  {
+   "seat": 3,
+   "option": "work:d8"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "road:a3"
+  },
+  {
+   "seat": 2,
+   "option": "draw:park#7:b3"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "take:greengrocer#1:f8"
+  },
+  {
+   "seat": 0,
+   "option": "take:student#1:g7"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "take:workshop_owner#4:c2"
+  },
+  {
+   "seat": 3,
+   "option": "evict"
+  },
+  {
+   "seat": 3,
+   "option": "take:greengrocer#1:f8"
+  },
+  {
+   "seat": 3,
+   "option": "take:general_store#1:f8"
+  },
+  {
+   "seat": 2,
+   "option": "redesign:h10"
+  },
+  {
+   "seat": 2,
+   "option": "evict"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "take:historian#1:g9"
+  },
+  {
+   "seat": 2,
+   "option": "take:office_worker#4:g9"
+  },
+  {
+   "seat": 1,
+   "option": "road:e2"
+  },
+  {
+   "seat": 1,
+   "option": "road:f2"
+  },
+  {
+   "seat": 1,
+   "option": "contract:avenue"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "road:e9"
+  },
+  {
+   "seat": 3,
+   "option": "road:d9"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "draw:nagaya#2:a4"
+  },
+  {
+   "seat": 2,
+   "option": "draw:park#3:g10"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "draw:tower#2:g10"
+  },
+  {
+   "seat": 0,
+   "option": "work:a9"
+  },
+  {
+   "seat": 0,
+   "option": "work:a9"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "exec"
+  },
+  {
+   "seat": 3,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "take:couple#2:a4"
+  },
+  {
+   "seat": 0,
+   "option": "work:a9"
+  },
+  {
+   "seat": 0,
+   "option": "draw:park#6:d10"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "contract:avenue"
+  },
+  {
+   "seat": 3,
+   "option": "work:d3"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "draw:park#5:d10"
+  },
+  {
+   "seat": 2,
+   "option": "contract:park_city"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "draw:mansion#1:c1"
+  },
+  {
+   "seat": 1,
+   "option": "work:b11"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "redesign:e10"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "take:wealthy#1:e10"
+  },
+  {
+   "seat": 0,
+   "option": "take:family#3:e10"
+  },
+  {
+   "seat": 0,
+   "option": "take:office_worker#5:e10"
+  },
+  {
+   "seat": 0,
+   "option": "take:student#2:e10"
+  },
+  {
+   "seat": 3,
+   "option": "evict"
+  },
+  {
+   "seat": 3,
+   "option": "take:wholesaler#3:j8"
+  },
+  {
+   "seat": 2,
+   "option": "redesign:e1"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "withdraw"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "take:craftsman#1:c1"
+  },
+  {
+   "seat": 3,
+   "option": "road:j7"
+  },
+  {
+   "seat": 3,
+   "option": "draw:apartment#5:j6"
+  },
+  {
+   "seat": 3,
+   "option": "work:d13"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "draw:nagaya#9:c4"
+  },
+  {
+   "seat": 2,
+   "option": "road:f7"
+  },
+  {
+   "seat": 2,
+   "option": "road:j7"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "draw:riverside_warehouse#1:c4"
+  },
+  {
+   "seat": 1,
+   "option": "work:b12"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "road:c9"
+  },
+  {
+   "seat": 0,
+   "option": "draw:mansion#3:c10"
+  },
+  {
+   "seat": 0,
+   "option": "work:a12"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "exec"
+  },
+  {
+   "seat": 1,
+   "option": "take:workshop_owner#1:c4"
+  },
+  {
+   "seat": 1,
+   "option": "take:workshop_owner#2:c4"
+  },
+  {
+   "seat": 2,
+   "option": "road:b4"
+  },
+  {
+   "seat": 2,
+   "option": "contract:two_gateways"
+  },
+  {
+   "seat": 2,
+   "option": "declare"
+  },
+  {
+   "seat": 2,
+   "option": "done"
+  },
+  {
+   "seat": 0,
+   "option": "road:j7"
+  },
+  {
+   "seat": 0,
+   "option": "road:f7"
+  },
+  {
+   "seat": 0,
+   "option": "declare"
+  },
+  {
+   "seat": 0,
+   "option": "done"
+  },
+  {
+   "seat": 1,
+   "option": "declare"
+  },
+  {
+   "seat": 1,
+   "option": "road:d4"
+  },
+  {
+   "seat": 1,
+   "option": "road:b4"
+  },
+  {
+   "seat": 1,
+   "option": "done"
+  },
+  {
+   "seat": 3,
+   "option": "contract:work_near_home"
+  },
+  {
+   "seat": 3,
+   "option": "road:f7"
+  },
+  {
+   "seat": 3,
+   "option": "declare"
+  },
+  {
+   "seat": 3,
+   "option": "done"
+  },
+  {
+   "seat": 2,
+   "option": "withdraw"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 2,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "exec"
+  },
+  {
+   "seat": 0,
+   "option": "redesign:d4"
+  },
+  {
+   "seat": 0,
+   "option": "redesign:e8"
+  },
+  {
+   "seat": 0,
+   "option": "take:family#5:c10"
+  },
+  {
+   "seat": 1,
+   "option": "withdraw"
+  },
+  {
+   "seat": 1,
+   "option": "withdraw"
+  },
+  {
+   "seat": 3,
+   "option": "redesign:i6"
+  },
+  {
+   "seat": 3,
+   "option": "exec"
+  },
+  {
+   "seat": 3,
+   "option": "withdraw"
+  },
+  {
+   "seat": 3,
+   "option": "take:angler#1:j6"
+  }
+ ]
+}
