@@ -197,7 +197,11 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
     out.push(`選択待ち: ${seatName(view.pending.player)}(${PENDING_NAME[view.pending.kind]})${view.pending.player === seat ? ' ← あなたの番' : ''}`);
   }
   if (me !== undefined && view.self !== null) {
-    out.push(`自分: 資金 ${me.money}・行動力 ${view.self.ap}・着工の宣言 ${view.self.declared ? 'あり' : 'なし'}・得た公募 ${me.contracts.length}件`);
+    const per = data.constants.moneyPerPoint;
+    const toNext = per - (me.money % per);
+    out.push(
+      `自分: 資金 ${me.money}(資金の得点 ${Math.floor(me.money / per)}、あと ${toNext} で +1)・行動力 ${view.self.ap}・着工の宣言 ${view.self.declared ? 'あり' : 'なし'}・得た公募 ${me.contracts.length}件`,
+    );
   }
   for (const p of standingPitfalls(state, seat)) out.push(`⚠ ${p.message}`);
   if (view.self !== null && !view.self.declared) {
@@ -245,11 +249,14 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
     const cells = fitCells(state, seat, id);
     const mark = cells.length > 0 ? `* ` : '  ';
     const def = tenantDef(data, id);
-    const body = brief ? `${def.name} 家賃${def.rent}` : tenantSummary(def);
+    const body = brief ? `${def.name} 家賃${def.rent} 好み:${def.preference.text}` : tenantSummary(def);
     return `  ${mark}${id} ${body}${cells.length > 0 && full ? `(迎えられる区画: ${cells.map((c) => cellName(c, size)).join(' ')})` : ''}`;
   };
-  out.push('', `募集(${view.recruit.length}人、古い順。* は自分の空きに迎えられる):`);
-  for (const id of view.recruit) out.push(tenantLine(id));
+  // 次の収入フェイズで、予告が募集に入ると上限を超える分だけ、古い順に去る(5.3.3)。誰も迎えなかった場合の見込みである。
+  const limit = view.players.length * data.constants.recruitLimitPerPlayer;
+  const leaving = view.round >= data.constants.rounds ? 0 : Math.max(0, view.recruit.length + view.preview.length - limit);
+  out.push('', `募集(${view.recruit.length}人、古い順。* は自分の空きに迎えられる${leaving > 0 ? `。先頭の ${leaving} 人は、誰も迎えなければ次の収入フェイズで去る` : ''}):`);
+  view.recruit.forEach((id, i) => out.push(`${tenantLine(id)}${i < leaving ? '  (去る見込み)' : ''}`));
   out.push(`予告(${view.preview.length}人。* はいまの街なら迎えられる):`);
   for (const id of view.preview) out.push(tenantLine(id));
 

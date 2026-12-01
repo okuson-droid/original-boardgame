@@ -1,4 +1,4 @@
-// rules.md v0.3 3.6.3 の入居者17種である(v0.3 で駅からの距離の好みを1ずつ広げた。claude/tuning_log.md T-006)。
+// rules.md v0.5 3.6.3 の入居者17種である(v0.3 で駅からの距離の好みを1ずつ広げ、v0.5 で枚数を改めた。claude/tuning_log.md T-006・T-011)。
 // キーは対局の記録に残るので変えない(docs/dev/data-keys.md)。
 import type { TenantDef } from './types';
 
@@ -11,7 +11,7 @@ export const TENANTS = [
     tenantType: 'resident',
     rent: 1,
     preference: NO_PREFERENCE,
-    copies: 6,
+    copies: 8,
   },
   {
     key: 'office_worker',
@@ -195,7 +195,7 @@ export const TENANTS = [
       ],
       text: '大型の工場で、2区画以内に住民が3人以上いる',
     },
-    copies: 2,
+    copies: 1,
   },
   {
     key: 'warehousing',
@@ -207,7 +207,7 @@ export const TENANTS = [
       conditions: [{ kind: 'adjacentToTerrain', terrain: 'river' }],
       text: '川に隣接',
     },
-    copies: 2,
+    copies: 1,
   },
 ] as const satisfies readonly TenantDef[];
 

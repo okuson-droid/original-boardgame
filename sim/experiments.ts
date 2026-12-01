@@ -18,6 +18,16 @@ const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: 
 
 export const VARIANTS: Readonly<Record<string, Variant>> = {
   base: { label: '基準(いまの src/data)', apply: (d) => d },
+  v04: {
+    label: 'v0.4 に戻す(T-010・T-011 を外す)',
+    apply: (d) => ({
+      ...d,
+      constants: { ...d.constants, contractPoints: 4 },
+      tenants: d.tenants.map((t) =>
+        t.key === 'student' ? { ...t, copies: 6 } : t.key === 'manufacturer' || t.key === 'warehousing' ? { ...t, copies: 2 } : t,
+      ),
+    }),
+  },
   v03: {
     label: 'v0.3 に戻す(T-007・T-008 を外す)',
     apply: constants({ evictOnlyEmpty: false, roadPointsOwnBuildingsOnly: false }),
@@ -113,6 +123,16 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
         }
         return t;
       }),
+    }),
+  },
+  contract3: { label: '公募の得点 4→3', apply: constants({ contractPoints: 3 }) },
+  residents: {
+    label: '学生 6→8、製作所 2→1、倉庫業 2→1(入居者の総数は50のまま)',
+    apply: (d) => ({
+      ...d,
+      tenants: d.tenants.map((t) =>
+        t.key === 'student' ? { ...t, copies: 8 } : t.key === 'manufacturer' || t.key === 'warehousing' ? { ...t, copies: 1 } : t,
+      ),
     }),
   },
   evict3: { label: '立ち退き料の上乗せ 2→3', apply: constants({ evictionPremium: 3 }) },

@@ -1,4 +1,4 @@
-// rules.md v0.4 13章の調整用の数値である。
+// rules.md v0.5 13章の調整用の数値である。
 import type { BoardGenerationConstants, GameConstants, PlayerCount } from './types';
 
 export const GAME_CONSTANTS = {
@@ -17,7 +17,7 @@ export const GAME_CONSTANTS = {
   contractsOpenAtStart: 2,
   contractRevealRounds: { min: 1, max: 6 },
   contractsRevealedPerRound: 1,
-  contractPoints: 4,
+  contractPoints: 3,
   roadCost: 1,
   bridgeCost: 3,
   hillSurcharge: 1,
