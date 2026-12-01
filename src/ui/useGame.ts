@@ -117,7 +117,7 @@ export const useGame = (initial: Saved, delayMs: number, autoExec: boolean): Gam
 
   const pending = state.pending;
   const aiTurn = pending !== null && pending.player !== HUMAN_SEAT;
-  // 人の席の「実行する」しかない場面(衝突のない行動)は、設定で自動にできる。
+  // 人の席の実行の場面(選択肢は「実行する」と「撤回する」)は、利用者が設定を入れたときだけ「実行する」を自動で選ぶ。
   const autoTurn = autoExec && pending !== null && pending.player === HUMAN_SEAT && pending.kind === 'execute';
 
   useEffect(() => {

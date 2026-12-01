@@ -6,7 +6,8 @@ import { clearSaved, loadSaved, newSaved, startSaved, useGame, type Saved } from
 
 const Game = ({ initial, onNewGame }: { initial: Saved; onNewGame: () => void }) => {
   const [fast, setFast] = useState(false);
-  const [autoExec, setAutoExec] = useState(true);
+  // 実行の場面には「撤回する」もあるので、自動で実行するのは利用者が選んだときだけにする(decisions.md I-032)。
+  const [autoExec, setAutoExec] = useState(false);
   const session = useGame(initial, fast ? 60 : 450, autoExec);
   return <GameScreen session={session} onNewGame={onNewGame} fast={fast} onFast={setFast} autoExec={autoExec} onAutoExec={setAutoExec} />;
 };

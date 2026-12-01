@@ -198,7 +198,7 @@ export const GameScreen = ({ session, onNewGame, fast, onFast, autoExec, onAutoE
           ? '光っている区画を押すと道を描ける。手札のカードを押すと、建物を描ける区画が光る。行動力を使い終えたら「設計を終える」。'
           : `${cardDef(data, selectedCard).name}を描ける区画が光っている。押すと描く。もう一度カードを押すと選択をやめる。`;
       case 'execute':
-        return '図面の先頭の行動を実行する。';
+        return '図面の先頭の行動は実行できる。実行するか、自分から撤回する(費用を払わない)かを選ぶ。';
       case 'conflict':
         return '図面の先頭の行動が衝突した。撤回するか、光っている区画へ設計変更するか(立ち退きが選べればそれも)を選ぶ。';
       case 'intake':
@@ -310,7 +310,7 @@ export const GameScreen = ({ session, onNewGame, fast, onFast, autoExec, onAutoE
                   <input type="checkbox" checked={fast} onChange={(e) => onFast(e.target.checked)} /> AI を速く
                 </label>
                 <label>
-                  <input type="checkbox" checked={autoExec} onChange={(e) => onAutoExec(e.target.checked)} /> 衝突のない実行は自動
+                  <input type="checkbox" checked={autoExec} onChange={(e) => onAutoExec(e.target.checked)} /> 実行の場面は自動で実行する(撤回を選ばない)
                 </label>
               </div>
             </div>
