@@ -1,4 +1,4 @@
-// rules.md v0.2・v0.3 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
+// rules.md v0.2〜v0.4 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
 import { describe, expect, it } from 'vitest';
 import type { GameData } from '../../src/data';
 import { cardCells, scoreNow } from '../../src/game';
@@ -97,5 +97,34 @@ describe('v0.3 の規則', () => {
     putBuilding(off, 'b1', 1, 'store#2');
     putBuilding(off, 'b3', 1, 'store#3');
     expect(scoreNow(off, 0).roads).toBe(3);
+  });
+});
+
+describe('v0.4 の規則', () => {
+  // rules.md v0.4 8.7.0: 入居者のいる建物は立ち退かせられない。
+  it('入居者のいる建物は立ち退かせられない', () => {
+    const build = (tenants: string[]) => {
+      let s = setupGame({ data: withRules({ evictOnlyEmpty: true }) });
+      setRecruit(s, []);
+      putRoad(s, 'a2', 1);
+      putPlan(s, 0, { kind: 'building', cardId: 'nagaya#1', cell: 'a3' });
+      putBuilding(s, 'a3', 1, 'store#1', tenants);
+      const p = s.players[0];
+      if (p !== undefined) p.declared = true;
+      s = finishDesign(refresh(s));
+      return s.pending?.options ?? [];
+    };
+    expect(build([])).toContain('evict');
+    expect(build(['general_store#1'])).not.toContain('evict');
+  });
+
+  // rules.md v0.4 11.4: 道の得点は自分の建物だけを数える。
+  it('道の得点は自分の建物だけを数える', () => {
+    const s = setupGame({ data: withRules({ roadPointsOwnBuildingsOnly: true }) });
+    putRoad(s, 'b2', 0);
+    putBuilding(s, 'a2', 0, 'store#1');
+    putBuilding(s, 'b1', 1, 'store#2');
+    putBuilding(s, 'b3', 1, 'store#3');
+    expect(scoreNow(s, 0).roads).toBe(1);
   });
 });

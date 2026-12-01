@@ -11,7 +11,10 @@ describe('落とし穴の注意', () => {
     const s = setupGame();
     expect(codes(optionPitfalls(s, 0, 'done'))).toEqual(['unused_ap']);
     const t = move(s, 'road:a2', 'road:a3', 'road:a4');
-    expect(optionPitfalls(t, 0, 'done')).toEqual([]);
+    // 行動力は使い切ったが、図面があって宣言していないので、持ち越しの注意だけが出る。
+    expect(codes(optionPitfalls(t, 0, 'done'))).toEqual(['undeclared_plan']);
+    const u = move(s, 'road:a2', 'road:a3', 'declare');
+    expect(optionPitfalls(u, 0, 'done')).toEqual([]);
   });
 
   // rules.md v0.1 2.4、8.5: 宣言していて、重ね図で飛ばされる行動がある。

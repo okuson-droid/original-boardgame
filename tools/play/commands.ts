@@ -22,7 +22,7 @@ import {
 import { refText } from './ref';
 import { renderShow } from './render';
 import { ConflictError, Store } from './store';
-import { displayEvents, eventText, seatName } from './text';
+import { displayEvents, eventText, PHASE_NAME, seatName } from './text';
 
 export type Context = {
   readonly store: Store;
@@ -326,7 +326,10 @@ const cmdWait = async (args: Args, ctx: Context): Promise<Result> => {
       return ok(`${head}${show(loaded, seat, ctx, args)}`);
     }
     if (ctx.now() - start >= timeoutSec * 1000) {
-      return fail(`時間切れ(${timeoutSec}秒)。選択待ちは${seatName(loaded.state.pending.player)}にある。`, 2);
+      return fail(
+        `時間切れ(${timeoutSec}秒)。いまはラウンド${loaded.state.round}・${PHASE_NAME[loaded.state.phase]}で、選択待ちは${seatName(loaded.state.pending.player)}にある。`,
+        2,
+      );
     }
     await ctx.sleep(300);
   }

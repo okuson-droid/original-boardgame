@@ -25,5 +25,5 @@ export { targetOf, optionIdOf, type Target, type ButtonName } from './targets';
 export { labelOf } from './labels';
 export { explain } from './explain';
 export { generateBoard, validateBoard } from './board';
-export { cellName, parseCell } from './cells';
+export { cellName, parseCell, neighbors } from './cells';
 export type * from './types';

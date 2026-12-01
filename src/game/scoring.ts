@@ -33,7 +33,11 @@ const scoreOf = (state: GameState, seat: number): Unranked => {
       return;
     }
     // 11.4: 自分が敷いた道と橋の1つごとに、隣接する建物1つにつき1点(R-020: 道・橋・駅は数えない)。
-    const adjacent = neighbors(cell, state.board.size).filter((n) => state.city[n]?.kind === 'building').length;
+    const ownOnly = constants.roadPointsOwnBuildingsOnly;
+    const adjacent = neighbors(cell, state.board.size).filter((n) => {
+      const b = state.city[n];
+      return b?.kind === 'building' && (!ownOnly || b.owner === seat);
+    }).length;
     const cap = constants.roadPointsMaxPerRoad;
     roads += cap > 0 ? Math.min(cap, adjacent) : adjacent;
   });

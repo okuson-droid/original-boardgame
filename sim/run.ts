@@ -26,6 +26,8 @@ export type GameResult = {
   /** 各席の各ラウンドの最初の設計の局面で、建物を描ける区画の数(手札のどれかで)。 */
   readonly buildCells: number[];
   readonly moves: number;
+  /** 終局時の系統ごとの [入居者のいる建物, 建物] の数(公共を除く)。 */
+  readonly occupancy: Record<string, [number, number]>;
   readonly anomaly: string | null;
 };
 
@@ -75,6 +77,15 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     }
   }
   const scores = anomaly === null ? finalScores(state) : [];
+  const occupancy: Record<string, [number, number]> = { house: [0, 0], shop: [0, 0], factory: [0, 0] };
+  for (const c of state.city) {
+    if (c?.kind !== 'building') continue;
+    const cat = data.cards.find((d) => d.key === c.cardId.split('#')[0])?.category;
+    if (cat === undefined || cat === 'public') continue;
+    const o = occupancy[cat] as [number, number];
+    o[1] += 1;
+    if (c.tenants.length > 0) o[0] += 1;
+  }
   const built: Record<string, number> = {};
   for (const h of state.history) if (h.cardId !== null) built[h.cardId.split('#')[0] as string] = (built[h.cardId.split('#')[0] as string] ?? 0) + 1;
   return {
@@ -93,6 +104,7 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     withdrawals,
     buildCells,
     moves,
+    occupancy,
     anomaly,
   };
 };
@@ -175,6 +187,13 @@ export const summarize = (title: string, data: GameData, results: readonly GameR
   metrics.contracts_gained = mean(ok.map((r) => r.contracts.length));
   metrics.gap = mean(ok.map((r) => Math.max(...r.total) - Math.min(...r.total)));
 
+  const occ = (cat: string) => {
+    const filled = ok.reduce((a, r) => a + (r.occupancy[cat]?.[0] ?? 0), 0);
+    const total = ok.reduce((a, r) => a + (r.occupancy[cat]?.[1] ?? 0), 0);
+    metrics[`occupied_${cat}`] = filled / Math.max(1, total);
+    return `${f1((100 * filled) / Math.max(1, total))}%`;
+  };
+  lines.push(`- 終局時に入居者のいる建物の割合: 住宅 ${occ('house')}・店 ${occ('shop')}・工場 ${occ('factory')}`);
   // カードごとの建った数(1局あたり)と、公募ごとの成立率。
   const cardRow = data.cards.map((c) => `${c.name} ${f1(mean(ok.map((r) => r.built[c.key] ?? 0)))}`);
   lines.push(`- 建った数/局: ${cardRow.join('・')}`);

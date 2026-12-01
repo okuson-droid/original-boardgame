@@ -115,7 +115,7 @@ describe('受け入れ', () => {
 });
 
 describe('13章の数値', () => {
-  // rules.md v0.3 13章: 調整用の数値がすべて config.ts にある。
+  // rules.md v0.4 13章: 調整用の数値がすべて config.ts にある。
   it('すべての項目が rules.md の値で入っている', () => {
     expect(GAME_CONSTANTS).toEqual({
       playerCount: { min: 3, max: 4 }, // 人数
@@ -149,10 +149,12 @@ describe('13章の数値', () => {
       roadsConnectThroughBuildings: true, // 道が建物に隣接する区画に敷けるか: 敷ける(v0.3)
       evictOnlyForBuildings: true, // 立ち退きを選べる行動: 建物の行動だけ(v0.3)
       roadPointsMaxPerRoad: 2, // 道・橋1つあたりの得点の上限(v0.3)
+      evictOnlyEmpty: true, // 立ち退かせられる建物: 入居者のいない建物だけ(v0.4)
+      roadPointsOwnBuildingsOnly: true, // 道の得点で数える建物: 自分の建物だけ(v0.4)
     });
   });
 
-  // rules.md v0.3 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
+  // rules.md v0.4 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
   it('公募の公開の数が、1対局で使う公募の数と合う', () => {
     const { contractsOpenAtStart, contractRevealRounds, contractsRevealedPerRound, contractsPerGame } =
       GAME_CONSTANTS;

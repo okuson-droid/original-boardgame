@@ -229,6 +229,10 @@ export type GameConstants = {
   readonly evictOnlyForBuildings: boolean;
   /** 道・橋1つあたりの得点の上限(11.4)。0 なら上限なし。 */
   readonly roadPointsMaxPerRoad: number;
+  /** 立ち退かせられるのは入居者のいない建物だけ。false なら入居者の有無を問わない。 */
+  readonly evictOnlyEmpty: boolean;
+  /** 道の得点(11.4)は、自分の建物だけを数える。false なら持ち主を問わない。 */
+  readonly roadPointsOwnBuildingsOnly: boolean;
 };
 
 /**

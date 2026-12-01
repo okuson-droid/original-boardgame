@@ -1,6 +1,6 @@
 # ゲームロジック
 
-- 準拠するルール: `rules.md` v0.3
+- 準拠するルール: `rules.md` v0.4
 - 実装: `src/game/`(公開の入口は `src/game/index.ts`)
 - 現在の段階: 第3段階まで。全カード・全入居者・全公募で対局できる。
 
@@ -181,7 +181,7 @@
 - `tests/fixtures/data/full.ts` — 第3段階の時点の `src/data/` の写し。`src/data/` を調整しても変わらない。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では走らせるが、失敗しても公開を止めない。
 
-## v0.2・v0.3 の規則の切り替え
+## v0.2〜v0.4 の規則の切り替え
 
 v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-025・I-027)。テストの固定データは v0.1 の値(無効)である。
 
@@ -192,3 +192,5 @@ v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-0
 | `roadsConnectThroughBuildings` | 道は建物に隣接する区画にも敷ける(7.2) | `rules.ts` の `roadFailure` |
 | `evictOnlyForBuildings` | 立ち退きは建物の行動でだけ選べる(8.7.0) | `rules.ts` の `conflictMeans` |
 | `roadPointsMaxPerRoad` | 道・橋1つあたりの得点の上限(11.4)。0 なら上限なし | `scoring.ts` |
+| `evictOnlyEmpty` | 入居者のいる建物は立ち退かせられない(8.7.0) | `rules.ts` の `conflictMeans` |
+| `roadPointsOwnBuildingsOnly` | 道の得点は自分の建物だけを数える(11.4) | `scoring.ts` |

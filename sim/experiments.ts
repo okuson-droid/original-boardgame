@@ -18,11 +18,23 @@ const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: 
 
 export const VARIANTS: Readonly<Record<string, Variant>> = {
   base: { label: '基準(いまの src/data)', apply: (d) => d },
+  v03: {
+    label: 'v0.3 に戻す(T-007・T-008 を外す)',
+    apply: constants({ evictOnlyEmpty: false, roadPointsOwnBuildingsOnly: false }),
+  },
   v02: {
     label: 'v0.2 に戻す(T-004〜T-006 を外す)',
     apply: (d) => ({
       ...d,
-      constants: { ...d.constants, evictionPremium: 2, roadsConnectThroughBuildings: false, evictOnlyForBuildings: false, roadPointsMaxPerRoad: 0 },
+      constants: {
+        ...d.constants,
+        evictionPremium: 2,
+        roadsConnectThroughBuildings: false,
+        evictOnlyForBuildings: false,
+        roadPointsMaxPerRoad: 0,
+        evictOnlyEmpty: false,
+        roadPointsOwnBuildingsOnly: false,
+      },
       cards: d.cards.map((c) =>
         c.placement.kind === 'all'
           ? { ...c, placement: { ...c.placement, conditions: c.placement.conditions.map((x) => (x.kind === 'withinStation' ? { ...x, distance: x.distance - 1 } : x)) as unknown as typeof c.placement.conditions } }
@@ -88,6 +100,21 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
   },
   roadCap2: { label: '道1つあたりの得点の上限 2', apply: constants({ roadPointsMaxPerRoad: 2 }) },
   roadCap3: { label: '道1つあたりの得点の上限 3', apply: constants({ roadPointsMaxPerRoad: 3 }) },
+  evictEmpty: { label: '立ち退かせられるのは入居者のいない建物だけ', apply: constants({ evictOnlyEmpty: true }) },
+  roadOwn: { label: '道の得点は自分の建物だけを数える', apply: constants({ roadPointsOwnBuildingsOnly: true }) },
+  shopkeepers: {
+    label: '雑貨屋 3→5枚、八百屋の好み 住民2人以上→1人以上',
+    apply: (d) => ({
+      ...d,
+      tenants: d.tenants.map((t) => {
+        if (t.key === 'general_store') return { ...t, copies: 5 };
+        if (t.key === 'greengrocer' && t.preference.kind === 'all') {
+          return { ...t, preference: { ...t.preference, conditions: t.preference.conditions.map((c) => (c.kind === 'residentsWithin' ? { ...c, count: 1 } : c)) as unknown as typeof t.preference.conditions } };
+        }
+        return t;
+      }),
+    }),
+  },
   evict3: { label: '立ち退き料の上乗せ 2→3', apply: constants({ evictionPremium: 3 }) },
   ap4: { label: '1ラウンドの行動力 3→4', apply: constants({ actionPointsPerRound: 4 }) },
   road0: { label: '道の費用 1→0', apply: constants({ roadCost: 0 }) },

@@ -6,6 +6,7 @@ import {
   cardCells,
   cellName,
   parseCell,
+  neighbors,
   contractStatus,
   fitCells,
   labelOf,
@@ -125,9 +126,22 @@ const optionLines = (state: GameState, view: PlayerView, data: GameData, full: b
   }
   if (redesigns.length > 0) {
     // 区画ごとに、費用と追加費用の合計を添える。
+    const item = view.self?.plan[0];
     const marked = redesigns.map((name) => {
       const match = /費用 (\d+) \+ 追加 (\d+)/.exec(labelOf(state, `redesign:${name}`));
-      return match === null ? name : `${name}(計${Number(match[1]) + Number(match[2])})`;
+      const paid = match === null ? '' : `計${Number(match[1]) + Number(match[2])}`;
+      // 道の行動なら、その区画に置いたときの道の得点(いまの街で)を添える。
+      let points = '';
+      const cell = parseCell(name, view.board.size);
+      if (item?.kind === 'road' && cell !== null) {
+        const adjacent = neighbors(cell, view.board.size).filter((n) => {
+          const b = view.city[n];
+          return b?.kind === 'building' && (!data.constants.roadPointsOwnBuildingsOnly || b.owner === seat);
+        }).length;
+        const cap = data.constants.roadPointsMaxPerRoad;
+        points = `・道${cap > 0 ? Math.min(cap, adjacent) : adjacent}点`;
+      }
+      return paid === '' && points === '' ? name : `${name}(${paid}${points})`;
     });
     lines.push(`  redesign:<区画> — 設計変更して実行(括弧は払う額): ${marked.join(' ')}`);
   }
@@ -242,7 +256,8 @@ export const renderShow = (state: GameState, seat: number, data: GameData, optio
   out.push('', `公募(公開 ${view.openContracts.length}件、伏せてある ${view.hiddenContractCount}件):`);
   for (const c of contractStatus(state, seat)) {
     const owner = c.owner === null ? '未取得' : `${seatName(c.owner)}が取得`;
-    const mine = c.owner === null ? `・重ね図で${c.satisfied ? '満たす' : `満たさない(${c.detail})`}` : '';
+    const others = c.owner === null && c.othersSatisfying.length > 0 ? `・いまの街で満たしている席: ${c.othersSatisfying.map(seatName).join('、')}` : '';
+    const mine = c.owner === null ? `・重ね図で${c.satisfied ? '満たす' : `満たさない(${c.detail})`}${others}` : '';
     out.push(brief ? `  ${c.key} — ${owner}${mine}` : `  ${c.key} ${c.name}: ${c.text} — ${owner}${mine}`);
   }
 

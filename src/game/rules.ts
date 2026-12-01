@@ -246,7 +246,8 @@ export const conflictMeans = (state: GameState, seat: number, item: SiteItem, an
   if (causes.length === 1 && causes[0] === 'opponent_building' && (item.kind === 'building' || roadMayEvict)) {
     const occupant = state.city[item.cell];
     if (occupant?.kind === 'building') {
-      evict = player.money >= evictionFee(state, occupant.cardId) + analysis.cost;
+      const protectedByTenants = state.config.data.constants.evictOnlyEmpty && occupant.tenants.length > 0;
+      evict = !protectedByTenants && player.money >= evictionFee(state, occupant.cardId) + analysis.cost;
     }
   }
   return { redesign, evict };

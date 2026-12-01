@@ -1,7 +1,7 @@
 // 画面とコマンドが使う派生値である。判定は rules.ts に任せる。
 import { contractDefOf, evaluateContractKey } from './contracts';
 import { neighbors, parseCell } from './cells';
-import { buildingFailure, cardDefOf, computeOverlay, intakePairsFor, itemCost, roadFailure, type OverlayEntry } from './rules';
+import { buildingFailure, cardDefOf, cityModel, computeOverlay, intakePairsFor, itemCost, roadFailure, type OverlayEntry } from './rules';
 import { scoreAll } from './scoring';
 import type { Cell, GameState, ScoreBreakdown } from './types';
 
@@ -48,11 +48,14 @@ export type ContractStatus = {
   readonly detail: string;
   /** 満たさない場合に足りないものの文。満たすなら null。 */
   readonly missing: string | null;
+  /** いまの街で条件を満たしている他の席(公開情報から分かる)。 */
+  readonly othersSatisfying: number[];
 };
 
 /** 公開中の各公募について、誰かが得たか、重ね図で条件を満たすか、満たさない場合は何が足りないか(6.4.2)。 */
 export const contractStatus = (state: GameState, seat: number): ContractStatus[] => {
   const { model } = computeOverlay(state, seat);
+  const city = cityModel(state);
   return state.openContracts.map((key) => {
     const def = contractDefOf(state, key);
     const evaluation = evaluateContractKey(state, model, seat, key);
@@ -64,6 +67,9 @@ export const contractStatus = (state: GameState, seat: number): ContractStatus[]
       satisfied: evaluation.ok,
       detail: evaluation.detail,
       missing: evaluation.ok ? null : `足りない: ${evaluation.detail}`,
+      othersSatisfying: state.players
+        .filter((p) => p.seat !== seat && evaluateContractKey(state, city, p.seat, key).ok)
+        .map((p) => p.seat),
     };
   });
 };
@@ -74,6 +80,7 @@ export type PitfallCode =
   | 'skipped_items'
   | 'over_budget'
   | 'final_no_declare'
+  | 'undeclared_plan'
   | 'unfinishable_draft'
   | 'station_blocked';
 
@@ -115,6 +122,11 @@ export const optionPitfalls = (state: GameState, seat: number, optionId: string)
     if (player.ap > 0) result.push({ code: 'unused_ap', message: `行動力が ${player.ap} 残っている。使い残しは失われる(5.1.2)` });
     if (isFinalRound(state) && !player.declared && (player.plan.length > 0 || player.drafts.length > 0)) {
       result.push({ code: 'final_no_declare', message: '最終ラウンドに着工を宣言していない。図面と設計中の建物は得点にならない(11.1)' });
+    } else if (!isFinalRound(state) && !player.declared && player.plan.length > 0) {
+      result.push({
+        code: 'undeclared_plan',
+        message: `図面に ${player.plan.length} 件あるが、着工を宣言していない。図面は次のラウンドへ持ち越し、それまで区画は押さえられない`,
+      });
     }
   }
   if (verb === 'work' && isFinalRound(state)) {
