@@ -1,0 +1,53 @@
+// rules.md v0.2 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
+import { describe, expect, it } from 'vitest';
+import type { GameData } from '../../src/data';
+import { cardCells } from '../../src/game';
+import { FIXTURE_DATA } from '../fixtures/data';
+import { at, eventsOf, finishDesign, giveCard, putPlan, putRoad, refresh, setRecruit, setupGame } from './helpers';
+
+const withRules = (over: Partial<GameData['constants']>): GameData => ({ ...FIXTURE_DATA, constants: { ...FIXTURE_DATA.constants, ...over } });
+
+describe('v0.2 の規則', () => {
+  // rules.md v0.2 3.2.1・6.3.2: 駅に隣接する区画には建物を建てられない。道は置ける。
+  it('駅に隣接する区画には建物を描けない', () => {
+    const s = setupGame({ data: withRules({ noBuildingsNextToStation: true }) });
+    giveCard(s, 0, 'nagaya#1');
+    putRoad(s, 'a2', 1);
+    refresh(s);
+    const cells = cardCells(s, 0, 'nagaya#1');
+    expect(cells).not.toContain(at(s, 'b1')); // 駅 a1 に隣接
+    expect(cells).not.toContain(at(s, 'e4')); // 駅 e5 に隣接
+    expect(cells).toContain(at(s, 'a3')); // 道 a2 に隣接し、駅には隣接しない
+    expect(s.pending?.options).toContain('road:b1');
+  });
+
+  // rules.md v0.2 8.6.2: 設計変更の行き先にも、駅に隣接する区画は選べない。
+  it('設計変更の行き先にも選べない', () => {
+    let s = setupGame({ data: withRules({ noBuildingsNextToStation: true }) });
+    setRecruit(s, []);
+    putRoad(s, 'a2', 1);
+    putRoad(s, 'a3', 1);
+    putPlan(s, 0, { kind: 'building', cardId: 'nagaya#1', cell: 'b2' });
+    putRoad(s, 'b2', 2);
+    const p = s.players[0];
+    if (p !== undefined) p.declared = true;
+    s = finishDesign(refresh(s));
+    expect(s.pending?.options).toEqual(['withdraw', 'redesign:a4', 'redesign:b3']);
+  });
+
+  // rules.md v0.2 10.6: 収入フェイズの始めに、受付順の先頭を最後尾へ移す。最終ラウンドは移さない。
+  it('収入フェイズの始めに受付順の先頭を最後尾へ移す', () => {
+    let s = setupGame({ players: 4, data: withRules({ rotateOrderEachRound: true }) });
+    setRecruit(s, []);
+    refresh(s);
+    s = finishDesign(s);
+    expect(s.round).toBe(2);
+    expect(s.order).toEqual([1, 2, 3, 0]);
+    expect(eventsOf(s, 'moved_to_back').at(-1)).toMatchObject({ seat: 0, order: [1, 2, 3, 0] });
+    while (s.round < 8) s = finishDesign(s);
+    const before = [...s.order];
+    s = finishDesign(s);
+    expect(s.phase).toBe('over');
+    expect(s.order).toEqual(before);
+  });
+});

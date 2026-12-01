@@ -46,6 +46,7 @@ export const refText = (data: GameData, topicWord: string | undefined, filter: s
         `  公募 1対局 ${c.contractsPerGame}件(開始時 ${c.contractsOpenAtStart}、第${c.contractRevealRounds.min}〜第${c.contractRevealRounds.max}ラウンドの収入フェイズに ${c.contractsRevealedPerRound}件ずつ)・得点 ${c.contractPoints}`,
         `  道の費用 ${c.roadCost}・橋の費用 ${c.bridgeCost}・丘の割増 ${c.hillSurcharge}・設計変更の追加費用 ${c.redesignSurcharge}・立ち退き料の上乗せ ${c.evictionPremium}(カードの費用に足す。丘の割増は含めない)`,
         `  資金 ${c.moneyPerPoint} につき1点(端数は切り捨て)`,
+        `  駅に隣接する区画の建物: ${c.noBuildingsNextToStation ? '建てられない' : '建てられる'}・収入フェイズの始めの受付順の入れ替え: ${c.rotateOrderEachRound ? '先頭を最後尾へ' : 'なし'}`,
         `  盤面の一辺 3人で${c.boardSize[3]}・4人で${c.boardSize[4]}・丘 ${c.hillCells.min}〜${c.hillCells.max}区画・史跡 3人で${c.monumentCells[3]}・4人で${c.monumentCells[4]}・駅どうしの最小距離 ${c.minStationDistance}`,
       ].join('\n');
     case 'terrain':
@@ -53,7 +54,7 @@ export const refText = (data: GameData, topicWord: string | undefined, filter: s
         BOARD_LEGEND,
         '',
         '地形の効果:',
-        '  駅 @: 何も置けない。道と建物は駅に隣接するか、駅までつながった道に隣接する区画にしか置けない。',
+        `  駅 @: 何も置けない。道と建物は駅に隣接するか、駅までつながった道に隣接する区画にしか置けない。${c.noBuildingsNextToStation ? 'ただし、駅に隣接する区画には建物を建てられない(道と橋は置ける)。' : ''}`,
         `  川 ~: 置けるのは橋(川の区画に敷く道。費用 ${c.bridgeCost})だけ。橋は道として数える。`,
         `  丘 ^: 道も建物も費用が ${c.hillSurcharge} 増える。丘の上の住宅は眺望を持つものとして扱い、入居者がいれば得点が1増える。`,
         '  史跡 *: 何も置けない。隣接する住宅(入居者あり)の得点を1上げる。緑の特性を持つ建物としては数えない。',

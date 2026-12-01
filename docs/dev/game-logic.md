@@ -1,6 +1,6 @@
 # ゲームロジック
 
-- 準拠するルール: `rules.md` v0.1
+- 準拠するルール: `rules.md` v0.2
 - 実装: `src/game/`(公開の入口は `src/game/index.ts`)
 - 現在の段階: 第3段階まで。全カード・全入居者・全公募で対局できる。
 
@@ -180,3 +180,12 @@
 - `tests/fixtures/data/index.ts` — 第2段階の条件のないデータ(長屋・アパート・商店・町工場・公園、学生・雑貨屋・町工場主)。
 - `tests/fixtures/data/full.ts` — 第3段階の時点の `src/data/` の写し。`src/data/` を調整しても変わらない。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では走らせるが、失敗しても公開を止めない。
+
+## v0.2 の規則の切り替え
+
+v0.2 で足した規則は、データの真偽値で切り替える(decisions.md I-025)。
+
+| データ | 規則 | 実装 |
+| --- | --- | --- |
+| `noBuildingsNextToStation` | 駅に隣接する区画には建物を建てられない(3.2.1、6.3.2、8.6.2) | `rules.ts` の `buildingFailure` が理由 `near_station` を返す |
+| `rotateOrderEachRound` | 収入フェイズの始めに、受付順の先頭を最後尾へ移す(5.3.0、10.6) | `engine.ts` の `endConstruction`。出来事 `moved_to_back` を出す |

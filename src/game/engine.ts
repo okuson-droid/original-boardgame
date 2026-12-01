@@ -203,6 +203,14 @@ const endConstruction = (state: GameState): void => {
     emit(state, { type: 'game_over' });
     return;
   }
+  // 受付順の先頭を最後尾へ移す(rotateOrderEachRound)。
+  if (constants.rotateOrderEachRound) {
+    const [head, ...rest] = state.order;
+    if (head !== undefined) {
+      state.order = [...rest, head];
+      emit(state, { type: 'moved_to_back', seat: head, order: [...state.order] });
+    }
+  }
   // 5.3.1 収入。
   for (const player of state.players) {
     let rent = 0;

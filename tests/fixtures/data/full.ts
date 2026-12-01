@@ -44,7 +44,9 @@ export const FULL_DATA: GameData = {
       "3": 3,
       "4": 4
     },
-    "minStationDistance": 5
+    "minStationDistance": 5,
+    "noBuildingsNextToStation": false,
+    "rotateOrderEachRound": false
   },
   "boardGeneration": {
     "riverLengthExtra": 4,

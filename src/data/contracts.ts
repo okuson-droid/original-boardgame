@@ -1,4 +1,4 @@
-// rules.md v0.1 3.7.4 の公募20件である。
+// rules.md v0.2 3.7.4 の公募20件である(v0.2 で6件の条件を下げた。claude/tuning_log.md T-003)。
 // キーは対局の記録に残るので変えない(docs/dev/data-keys.md)。
 import type { ContractDef } from './types';
 
@@ -6,8 +6,8 @@ export const CONTRACTS = [
   {
     key: 'residential_district',
     name: '住宅街',
-    condition: { kind: 'residential_district', count: 5 },
-    text: '自分の住宅を5つ持つ',
+    condition: { kind: 'residential_district', count: 4 },
+    text: '自分の住宅を4つ持つ',
   },
   {
     key: 'park_city',
@@ -36,8 +36,8 @@ export const CONTRACTS = [
   {
     key: 'avenue',
     name: '大通り',
-    condition: { kind: 'avenue', length: 4 },
-    text: '同じ行または列で連続する4区画が、すべて自分の道である',
+    condition: { kind: 'avenue', length: 3 },
+    text: '同じ行または列で連続する3区画が、すべて自分の道である',
   },
   {
     key: 'crossroads',
@@ -54,14 +54,14 @@ export const CONTRACTS = [
   {
     key: 'green_residential',
     name: '緑の住宅地',
-    condition: { kind: 'green_residential', count: 3 },
-    text: '緑の特性を持つ建物か史跡に隣接する、自分の住宅を3つ持つ',
+    condition: { kind: 'green_residential', count: 2 },
+    text: '緑の特性を持つ建物か史跡に隣接する、自分の住宅を2つ持つ',
   },
   {
     key: 'work_near_home',
     name: '職住近接',
-    condition: { kind: 'work_near_home', distance: 2, count: 3 },
-    text: '自分の工場のどれか1つについて、そこから2区画以内に自分の住宅が3つある',
+    condition: { kind: 'work_near_home', distance: 2, count: 2 },
+    text: '自分の工場のどれか1つについて、そこから2区画以内に自分の住宅が2つある',
   },
   {
     key: 'mixed_block',
@@ -114,14 +114,14 @@ export const CONTRACTS = [
   {
     key: 'hilltop_town',
     name: '丘の上の街',
-    condition: { kind: 'hilltop_town', count: 3 },
-    text: '丘の上に自分の住宅を3つ持つ',
+    condition: { kind: 'hilltop_town', count: 2 },
+    text: '丘の上に自分の住宅を2つ持つ',
   },
   {
     key: 'temple_town',
     name: '門前町',
-    condition: { kind: 'temple_town', count: 2 },
-    text: '史跡に隣接する自分の店を2つ持つ',
+    condition: { kind: 'temple_town', count: 1 },
+    text: '史跡に隣接する自分の店を1つ持つ',
   },
 ] as const satisfies readonly ContractDef[];
 

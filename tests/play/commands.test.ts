@@ -8,6 +8,16 @@ import { createRng, nextInt } from '../../src/game/rng';
 import { renderShow } from '../../tools/play/render';
 import { makeContext, optionIdsOf, run } from './helpers';
 
+/** v0.2 では駅の隣に建物を建てられない。建物を描ける区画が開く道と、その建物の選択肢を探す。 */
+const roadThenDraw = (state: GameState, prefer: (cardId: string) => boolean = () => true): [string, string] => {
+  for (const road of state.pending?.options.filter((o) => o.startsWith('road:')) ?? []) {
+    const after = applyMove(state, road);
+    const draw = after.pending?.options.find((o) => o.startsWith('draw:') && prefer(o.split(':')[1] ?? ''));
+    if (draw !== undefined) return [road, draw];
+  }
+  throw new Error('建物を描ける道が見つからない');
+};
+
 const recordText = (ctx: ReturnType<typeof makeContext>, name = 'default') => readFileSync(join(ctx.dir, '.play', `${name}.json`), 'utf8');
 
 /** 公開の履歴に出たカード(街に建ったことがある)を除いた、席 seat の非公開のカードの個体ID。 */
@@ -56,12 +66,14 @@ describe('席の情報の伏せ方', () => {
     await run(ctx, 'new --players 3 --seed 5');
     const first = stateOfRecord(JSON.parse(recordText(ctx)));
     const a = first.pending?.player as number;
-    const draw = first.pending?.options.find((o) => o.startsWith('draw:')) as string;
-    await run(ctx, `move --seat ${a} ${draw} declare done`);
+    // v0.2 では駅の隣に建物を建てられないので、先に道を描いてから建物を描く。
+    const [road, draw] = roadThenDraw(first);
+    await run(ctx, `move --seat ${a} ${road} ${draw} done`);
     const state = stateOfRecord(JSON.parse(recordText(ctx)));
     const b = state.pending?.player as number;
     const out = (await run(ctx, `show --seat ${b}`)).out;
     expect(out).toContain(`席${a} 資金8 手札7 図面0 設計中0`);
+    expect(draw).toMatch(/^draw:/);
     expect(out).not.toMatch(new RegExp(`席${a} .*着工を宣言`));
   });
 });
@@ -84,15 +96,16 @@ describe('move と --dry-run', () => {
     await run(ctx, 'new --players 3 --seed 5');
     let state = stateOfRecord(JSON.parse(recordText(ctx)));
     const seat = state.pending?.player as number;
-    const nagaya = state.players[seat]?.hand.find((id) => id.startsWith('nagaya#') || id.startsWith('store#') || id.startsWith('workshop#') || id.startsWith('park#'));
-    const draw = state.pending?.options.find((o) => o.startsWith(`draw:${nagaya}:`)) as string;
-    await run(ctx, `move --seat ${seat} ${draw} declare done`);
+    const oneAction = (cardId: string) => ['nagaya#', 'store#', 'workshop#', 'park#'].some((k) => cardId.startsWith(k));
+    const [road, draw] = roadThenDraw(state, oneAction);
+    await run(ctx, `move --seat ${seat} declare ${road} ${draw} done`);
     for (;;) {
       state = stateOfRecord(JSON.parse(recordText(ctx)));
       if (state.pending?.kind !== 'design') break;
       await run(ctx, `move --seat ${state.pending.player} done`);
     }
     expect(state.pending).toMatchObject({ player: seat, kind: 'execute' });
+    await run(ctx, `move --seat ${seat} exec`); // 道は引かない
     const r = await run(ctx, `move --seat ${seat} --dry-run exec`);
     expect(r.out).toContain('exec の手前で止めた: この手は下見できない(山札などから引く(非公開情報の公開))');
   });

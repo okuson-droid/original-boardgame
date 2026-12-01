@@ -115,7 +115,7 @@ describe('受け入れ', () => {
 });
 
 describe('13章の数値', () => {
-  // rules.md v0.1 13章: 調整用の数値がすべて config.ts にある。
+  // rules.md v0.2 13章: 調整用の数値がすべて config.ts にある。
   it('すべての項目が rules.md の値で入っている', () => {
     expect(GAME_CONSTANTS).toEqual({
       playerCount: { min: 3, max: 4 }, // 人数
@@ -144,10 +144,12 @@ describe('13章の数値', () => {
       hillCells: { min: 4, max: 6 }, // 丘の区画数
       monumentCells: { 3: 3, 4: 4 }, // 史跡の区画数
       minStationDistance: 5, // 駅どうしの最小距離
+      noBuildingsNextToStation: true, // 駅に隣接する区画の建物: 建てられない(v0.2)
+      rotateOrderEachRound: true, // 収入フェイズの始めの受付順の入れ替え: 先頭を最後尾へ(v0.2)
     });
   });
 
-  // rules.md v0.1 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
+  // rules.md v0.2 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
   it('公募の公開の数が、1対局で使う公募の数と合う', () => {
     const { contractsOpenAtStart, contractRevealRounds, contractsRevealedPerRound, contractsPerGame } =
       GAME_CONSTANTS;

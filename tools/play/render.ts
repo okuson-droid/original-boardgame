@@ -87,6 +87,7 @@ const boardLines = (state: GameState, view: PlayerView, data: GameData): string[
 const REASON_TEXT = {
   occupied: 'その区画がふさがっている',
   terrain: 'その区画の地形には置けない',
+  near_station: '駅に隣接する区画には建物を建てられない',
   disconnected: 'つながりの決まりを満たさない',
   placement: '立地条件を満たさない',
   contract: '公募を得られない(取得済みか、条件を満たさない)',

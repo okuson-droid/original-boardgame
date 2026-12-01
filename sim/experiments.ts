@@ -1,0 +1,116 @@
+// 調整案(データの変更)と実験の定義である。
+// 使い方: node --import ./tools/play/register.mjs sim/experiments.ts <案>[,<案>...] [局数]
+// 各案について、同じ性格どうしの卓(受付順の偏り)と、性格を混ぜた卓(戦略の多様性)を3人・4人で回す。
+import { GAME_DATA, type GameData } from '../src/data';
+import { runTable, summarize, type Table } from './run';
+
+type Variant = { readonly label: string; readonly apply: (d: GameData) => GameData };
+
+const constants = (over: Partial<GameData['constants']>) => (d: GameData): GameData => ({
+  ...d,
+  constants: { ...d.constants, ...over },
+});
+
+const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: GameData): GameData => ({
+  ...d,
+  cards: d.cards.map((c) => ({ ...c, ...(over[c.key] ?? {}) })),
+});
+
+export const VARIANTS: Readonly<Record<string, Variant>> = {
+  base: { label: '基準(いまの src/data)', apply: (d) => d },
+  v01: {
+    label: 'v0.1 に戻す(駅の隣の建物・受付順の入れ替え・公募6件)',
+    apply: (d) => ({
+      ...d,
+      constants: { ...d.constants, noBuildingsNextToStation: false, rotateOrderEachRound: false },
+      contracts: d.contracts.map((c) => {
+        const old: Record<string, Partial<Record<string, number>>> = {
+          residential_district: { count: 5 },
+          avenue: { length: 4 },
+          green_residential: { count: 3 },
+          work_near_home: { count: 3 },
+          hilltop_town: { count: 3 },
+          temple_town: { count: 2 },
+        };
+        const over = old[c.key];
+        return over === undefined ? c : { ...c, condition: { ...c.condition, ...over } as typeof c.condition };
+      }),
+    }),
+  },
+  buffer: { label: '駅に隣接する区画に建物を建てない', apply: constants({ noBuildingsNextToStation: true }) },
+  rotate: { label: '毎ラウンド受付順の先頭を最後尾へ', apply: constants({ rotateOrderEachRound: true }) },
+  money4: { label: '資金4につき1点', apply: constants({ moneyPerPoint: 4 }) },
+  evict4: { label: '立ち退き料の上乗せ 2→4', apply: constants({ evictionPremium: 4 }) },
+  ap4: { label: '1ラウンドの行動力 3→4', apply: constants({ actionPointsPerRound: 4 }) },
+  road0: { label: '道の費用 1→0', apply: constants({ roadCost: 0 }) },
+  contractsEasier: {
+    label: '公募の数の条件を1ずつ下げる(2以上のもの)',
+    apply: (d) => ({
+      ...d,
+      contracts: d.contracts.map((c) => {
+        const cond = { ...c.condition } as Record<string, unknown>;
+        for (const k of ['count', 'length', 'roads']) {
+          const v = cond[k];
+          if (typeof v === 'number' && v >= 2) cond[k] = v - 1;
+        }
+        return { ...c, condition: cond as typeof c.condition };
+      }),
+    }),
+  },
+  contractsTuned: {
+    label: '成立しにくい公募7件の条件を下げる',
+    apply: (d) => ({
+      ...d,
+      contracts: d.contracts.map((c) => {
+        const next: Record<string, Partial<Record<string, number>>> = {
+          residential_district: { count: 4 },
+          both_banks: { count: 2 },
+          avenue: { length: 3 },
+          green_residential: { count: 2 },
+          work_near_home: { count: 2 },
+          hilltop_town: { count: 2 },
+          temple_town: { count: 1 },
+        };
+        const over = next[c.key];
+        return over === undefined ? c : { ...c, condition: { ...c.condition, ...over } as typeof c.condition };
+      }),
+    }),
+  },
+  contract6: { label: '公募の得点 4→6', apply: constants({ contractPoints: 6 }) },
+  cheap3: {
+    label: '行動数3以上の建物の行動数を1減らす',
+    apply: (d) => cards(Object.fromEntries(d.cards.filter((c) => c.actions >= 3).map((c) => [c.key, { actions: c.actions - 1 }])))(d),
+  },
+};
+
+export const compose = (names: readonly string[]): Variant => ({
+  label: names.map((n) => VARIANTS[n]?.label ?? n).join(' + '),
+  apply: (d) =>
+    names.reduce((acc, n) => {
+      const v = VARIANTS[n];
+      if (v === undefined) throw new Error(`案がない: ${n}`);
+      return v.apply(acc);
+    }, d),
+});
+
+const TABLES: readonly [string, Table][] = [
+  ['3人・全員 balanced', { players: 3, profiles: ['balanced'] }],
+  ['4人・全員 balanced', { players: 4, profiles: ['balanced'] }],
+  ['3人・性格を混ぜる', { players: 3, profiles: ['housing', 'commerce', 'roads', 'evictor', 'patient', 'saver'] }],
+  ['4人・性格を混ぜる', { players: 4, profiles: ['housing', 'commerce', 'roads', 'evictor', 'patient', 'saver', 'balanced'] }],
+];
+
+const isMain = process.argv[1]?.endsWith('experiments.ts') ?? false;
+if (isMain) {
+  const names = (process.argv[2] ?? 'base').split(',');
+  const games = Number(process.argv[3] ?? '300');
+  const variant = compose(names);
+  const data = variant.apply(GAME_DATA);
+  const start = Date.now();
+  const out: string[] = [`## ${variant.label}(${names.join(',')})`, ''];
+  for (const [title, table] of TABLES) {
+    out.push(summarize(title, data, runTable(data, table, games)).text, '');
+  }
+  out.push(`(計算時間 ${((Date.now() - start) / 1000).toFixed(0)} 秒、各卓 ${games} 局、シード 1〜${games})`);
+  process.stdout.write(`${out.join('\n')}\n`);
+}

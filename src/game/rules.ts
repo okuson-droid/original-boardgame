@@ -12,7 +12,7 @@ export type Occupancy =
   | null;
 
 /** 区画に置けない理由。 */
-export type PlaceFailure = 'occupied' | 'terrain' | 'disconnected' | 'placement';
+export type PlaceFailure = 'occupied' | 'terrain' | 'near_station' | 'disconnected' | 'placement';
 
 const cardIndex = new WeakMap<object, Map<string, CardDef>>();
 const tenantIndex = new WeakMap<object, Map<string, TenantDef>>();
@@ -107,6 +107,12 @@ export const buildingFailure = (
 ): PlaceFailure | null => {
   const terrain = state.board.terrain[cell];
   if (terrain === 'station' || terrain === 'monument' || terrain === 'river') return 'terrain';
+  if (
+    state.config.data.constants.noBuildingsNextToStation &&
+    neighbors(cell, state.board.size).some((n) => state.board.terrain[n] === 'station')
+  ) {
+    return 'near_station';
+  }
   if (model[cell] !== null) return 'occupied';
   if (!isConnectedSite(state, model, cell)) return 'disconnected';
   if (!meetsPlacement(cardDefOf(state, cardId).placement, { state, model, cell })) return 'placement';
@@ -188,7 +194,7 @@ export const analyzeAction = (state: GameState, seat: number, item: SiteItem): A
   const model = cityModel(state);
   model[item.cell] = null;
   const failure = itemFailure(state, model, item, item.cell);
-  if (failure === 'terrain') {
+  if (failure === 'terrain' || failure === 'near_station') {
     throw new Error(`図面の項目 ${item.id} の区画の地形が不正である`);
   }
   if (failure === 'disconnected') causes.push('disconnected');

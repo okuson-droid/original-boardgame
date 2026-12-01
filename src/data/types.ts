@@ -219,6 +219,10 @@ export type GameConstants = {
   readonly monumentCells: PerPlayerCount<number>;
   /** 駅どうしの最小距離。 */
   readonly minStationDistance: number;
+  /** 駅に隣接する区画には建物を建てられない(道と橋は置ける)。false なら制限しない。 */
+  readonly noBuildingsNextToStation: boolean;
+  /** 収入フェイズの始めに、受付順の先頭の席を最後尾へ移す。false なら移さない。 */
+  readonly rotateOrderEachRound: boolean;
 };
 
 /**

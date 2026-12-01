@@ -18,6 +18,7 @@ import type { Cell, GameState } from './types';
 const FAILURE_TEXT: Readonly<Record<PlaceFailure, string>> = {
   occupied: 'その区画にはすでに物がある',
   terrain: 'その区画の地形には置けない',
+  near_station: '駅に隣接する区画には建物を建てられない',
   disconnected: '駅にも、駅までつながった道にも隣接していない',
   placement: 'カードの立地条件を満たさない',
 };

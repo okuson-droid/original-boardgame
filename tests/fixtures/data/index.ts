@@ -32,6 +32,8 @@ export const FIXTURE_DATA: GameData = {
     hillCells: { min: 4, max: 6 },
     monumentCells: { 3: 3, 4: 4 },
     minStationDistance: 5,
+    noBuildingsNextToStation: false,
+    rotateOrderEachRound: false,
   },
   boardGeneration: { riverLengthExtra: 4, bankMinShareDivisor: 4, stationMinPlainNeighbors: 2 },
   cards: [
