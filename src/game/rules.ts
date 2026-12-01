@@ -94,7 +94,13 @@ export const roadFailure = (state: GameState, model: readonly Occupancy[], cell:
   const terrain = state.board.terrain[cell];
   if (terrain === 'station' || terrain === 'monument') return 'terrain';
   if (model[cell] !== null) return 'occupied';
-  if (!isConnectedSite(state, model, cell)) return 'disconnected';
+  if (!isConnectedSite(state, model, cell)) {
+    // roadsConnectThroughBuildings: 道は建物に隣接する区画にも敷ける(建物の先へ道を伸ばせる)。
+    const throughBuilding =
+      state.config.data.constants.roadsConnectThroughBuildings &&
+      neighbors(cell, state.board.size).some((n) => model[n]?.kind === 'building');
+    if (!throughBuilding) return 'disconnected';
+  }
   return null;
 };
 
@@ -236,7 +242,8 @@ export const conflictMeans = (state: GameState, seat: number, item: SiteItem, an
   const redesignAllowed = !causes.includes('unaffordable');
   const redesign = redesignAllowed ? redesignCells(state, seat, item) : [];
   let evict = false;
-  if (causes.length === 1 && causes[0] === 'opponent_building') {
+  const roadMayEvict = !state.config.data.constants.evictOnlyForBuildings;
+  if (causes.length === 1 && causes[0] === 'opponent_building' && (item.kind === 'building' || roadMayEvict)) {
     const occupant = state.city[item.cell];
     if (occupant?.kind === 'building') {
       evict = player.money >= evictionFee(state, occupant.cardId) + analysis.cost;

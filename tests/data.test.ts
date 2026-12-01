@@ -115,7 +115,7 @@ describe('受け入れ', () => {
 });
 
 describe('13章の数値', () => {
-  // rules.md v0.2 13章: 調整用の数値がすべて config.ts にある。
+  // rules.md v0.3 13章: 調整用の数値がすべて config.ts にある。
   it('すべての項目が rules.md の値で入っている', () => {
     expect(GAME_CONSTANTS).toEqual({
       playerCount: { min: 3, max: 4 }, // 人数
@@ -138,7 +138,7 @@ describe('13章の数値', () => {
       bridgeCost: 3, // 橋の費用
       hillSurcharge: 1, // 丘の割増
       redesignSurcharge: 1, // 設計変更の追加費用
-      evictionPremium: 2, // 立ち退き料の上乗せ
+      evictionPremium: 3, // 立ち退き料の上乗せ
       moneyPerPoint: 3, // 資金から得点への換算: 3で1点
       boardSize: { 3: 9, 4: 10 }, // 盤面の一辺
       hillCells: { min: 4, max: 6 }, // 丘の区画数
@@ -146,10 +146,13 @@ describe('13章の数値', () => {
       minStationDistance: 5, // 駅どうしの最小距離
       noBuildingsNextToStation: true, // 駅に隣接する区画の建物: 建てられない(v0.2)
       rotateOrderEachRound: true, // 収入フェイズの始めの受付順の入れ替え: 先頭を最後尾へ(v0.2)
+      roadsConnectThroughBuildings: true, // 道が建物に隣接する区画に敷けるか: 敷ける(v0.3)
+      evictOnlyForBuildings: true, // 立ち退きを選べる行動: 建物の行動だけ(v0.3)
+      roadPointsMaxPerRoad: 2, // 道・橋1つあたりの得点の上限(v0.3)
     });
   });
 
-  // rules.md v0.2 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
+  // rules.md v0.3 13章: 1対局で使う公募 8 = 開始時2 + 第1〜第6ラウンドに1ずつ。
   it('公募の公開の数が、1対局で使う公募の数と合う', () => {
     const { contractsOpenAtStart, contractRevealRounds, contractsRevealedPerRound, contractsPerGame } =
       GAME_CONSTANTS;

@@ -46,7 +46,10 @@ export const FULL_DATA: GameData = {
     },
     "minStationDistance": 5,
     "noBuildingsNextToStation": false,
-    "rotateOrderEachRound": false
+    "rotateOrderEachRound": false,
+    "roadsConnectThroughBuildings": false,
+    "evictOnlyForBuildings": false,
+    "roadPointsMaxPerRoad": 0
   },
   "boardGeneration": {
     "riverLengthExtra": 4,

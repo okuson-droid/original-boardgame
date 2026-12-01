@@ -223,6 +223,12 @@ export type GameConstants = {
   readonly noBuildingsNextToStation: boolean;
   /** 収入フェイズの始めに、受付順の先頭の席を最後尾へ移す。false なら移さない。 */
   readonly rotateOrderEachRound: boolean;
+  /** 道は、駅・道・橋に加えて、建物に隣接する区画にも敷ける。false なら建物は道をつながない。 */
+  readonly roadsConnectThroughBuildings: boolean;
+  /** 立ち退きは建物の行動でだけ選べる(道の行動では選べない)。false なら道の行動でも選べる。 */
+  readonly evictOnlyForBuildings: boolean;
+  /** 道・橋1つあたりの得点の上限(11.4)。0 なら上限なし。 */
+  readonly roadPointsMaxPerRoad: number;
 };
 
 /**

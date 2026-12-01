@@ -1,4 +1,4 @@
-// rules.md v0.1 3.6.3 の入居者17種である。
+// rules.md v0.3 3.6.3 の入居者17種である(v0.3 で駅からの距離の好みを1ずつ広げた。claude/tuning_log.md T-006)。
 // キーは対局の記録に残るので変えない(docs/dev/data-keys.md)。
 import type { TenantDef } from './types';
 
@@ -20,8 +20,8 @@ export const TENANTS = [
     rent: 2,
     preference: {
       kind: 'all',
-      conditions: [{ kind: 'withinStation', distance: 3 }],
-      text: '駅から3区画以内',
+      conditions: [{ kind: 'withinStation', distance: 4 }],
+      text: '駅から4区画以内',
     },
     copies: 5,
   },
@@ -143,9 +143,9 @@ export const TENANTS = [
       conditions: [
         { kind: 'buildingHasTrait', trait: 'attraction' },
         { kind: 'buildingIsCategory', category: 'shop' },
-        { kind: 'withinStation', distance: 2 },
+        { kind: 'withinStation', distance: 3 },
       ],
-      text: '集客のある店で、駅から2区画以内',
+      text: '集客のある店で、駅から3区画以内',
     },
     copies: 1,
   },
@@ -176,8 +176,8 @@ export const TENANTS = [
     rent: 3,
     preference: {
       kind: 'all',
-      conditions: [{ kind: 'withinStation', distance: 3 }],
-      text: '駅から3区画以内',
+      conditions: [{ kind: 'withinStation', distance: 4 }],
+      text: '駅から4区画以内',
     },
     copies: 3,
   },

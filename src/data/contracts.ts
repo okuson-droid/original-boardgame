@@ -1,4 +1,4 @@
-// rules.md v0.2 3.7.4 の公募20件である(v0.2 で6件の条件を下げた。claude/tuning_log.md T-003)。
+// rules.md v0.3 3.7.4 の公募20件である(v0.2 で6件の条件を下げ、v0.3 で駅前商店街・駅裏の工場の距離を広げた。claude/tuning_log.md T-003・T-006)。
 // キーは対局の記録に残るので変えない(docs/dev/data-keys.md)。
 import type { ContractDef } from './types';
 
@@ -72,14 +72,14 @@ export const CONTRACTS = [
   {
     key: 'station_shops',
     name: '駅前商店街',
-    condition: { kind: 'station_shops', distance: 2, count: 2 },
-    text: '駅から2区画以内に、自分の店を2つ持つ',
+    condition: { kind: 'station_shops', distance: 3, count: 2 },
+    text: '駅から3区画以内に、自分の店を2つ持つ',
   },
   {
     key: 'station_factories',
     name: '駅裏の工場',
-    condition: { kind: 'station_factories', distance: 2, count: 2 },
-    text: '駅から2区画以内に、自分の工場を2つ持つ',
+    condition: { kind: 'station_factories', distance: 3, count: 2 },
+    text: '駅から3区画以内に、自分の工場を2つ持つ',
   },
   {
     key: 'two_gateways',

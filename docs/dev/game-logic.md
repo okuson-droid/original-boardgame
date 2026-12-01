@@ -1,6 +1,6 @@
 # ゲームロジック
 
-- 準拠するルール: `rules.md` v0.2
+- 準拠するルール: `rules.md` v0.3
 - 実装: `src/game/`(公開の入口は `src/game/index.ts`)
 - 現在の段階: 第3段階まで。全カード・全入居者・全公募で対局できる。
 
@@ -181,11 +181,14 @@
 - `tests/fixtures/data/full.ts` — 第3段階の時点の `src/data/` の写し。`src/data/` を調整しても変わらない。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では走らせるが、失敗しても公開を止めない。
 
-## v0.2 の規則の切り替え
+## v0.2・v0.3 の規則の切り替え
 
-v0.2 で足した規則は、データの真偽値で切り替える(decisions.md I-025)。
+v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-025・I-027)。テストの固定データは v0.1 の値(無効)である。
 
 | データ | 規則 | 実装 |
 | --- | --- | --- |
 | `noBuildingsNextToStation` | 駅に隣接する区画には建物を建てられない(3.2.1、6.3.2、8.6.2) | `rules.ts` の `buildingFailure` が理由 `near_station` を返す |
 | `rotateOrderEachRound` | 収入フェイズの始めに、受付順の先頭を最後尾へ移す(5.3.0、10.6) | `engine.ts` の `endConstruction`。出来事 `moved_to_back` を出す |
+| `roadsConnectThroughBuildings` | 道は建物に隣接する区画にも敷ける(7.2) | `rules.ts` の `roadFailure` |
+| `evictOnlyForBuildings` | 立ち退きは建物の行動でだけ選べる(8.7.0) | `rules.ts` の `conflictMeans` |
+| `roadPointsMaxPerRoad` | 道・橋1つあたりの得点の上限(11.4)。0 なら上限なし | `scoring.ts` |

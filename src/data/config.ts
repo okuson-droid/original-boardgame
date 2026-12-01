@@ -1,4 +1,4 @@
-// rules.md v0.2 13章の調整用の数値である。
+// rules.md v0.3 13章の調整用の数値である。
 import type { BoardGenerationConstants, GameConstants, PlayerCount } from './types';
 
 export const GAME_CONSTANTS = {
@@ -22,7 +22,7 @@ export const GAME_CONSTANTS = {
   bridgeCost: 3,
   hillSurcharge: 1,
   redesignSurcharge: 1,
-  evictionPremium: 2,
+  evictionPremium: 3,
   moneyPerPoint: 3,
   boardSize: { 3: 9, 4: 10 },
   hillCells: { min: 4, max: 6 },
@@ -30,6 +30,9 @@ export const GAME_CONSTANTS = {
   minStationDistance: 5,
   noBuildingsNextToStation: true,
   rotateOrderEachRound: true,
+  roadsConnectThroughBuildings: true,
+  evictOnlyForBuildings: true,
+  roadPointsMaxPerRoad: 2,
 } as const satisfies GameConstants;
 
 /** rules.md v0.1 3.3.2 の盤面の生成条件の数値。 */

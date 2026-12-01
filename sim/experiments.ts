@@ -18,6 +18,28 @@ const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: 
 
 export const VARIANTS: Readonly<Record<string, Variant>> = {
   base: { label: '基準(いまの src/data)', apply: (d) => d },
+  v02: {
+    label: 'v0.2 に戻す(T-004〜T-006 を外す)',
+    apply: (d) => ({
+      ...d,
+      constants: { ...d.constants, evictionPremium: 2, roadsConnectThroughBuildings: false, evictOnlyForBuildings: false, roadPointsMaxPerRoad: 0 },
+      cards: d.cards.map((c) =>
+        c.placement.kind === 'all'
+          ? { ...c, placement: { ...c.placement, conditions: c.placement.conditions.map((x) => (x.kind === 'withinStation' ? { ...x, distance: x.distance - 1 } : x)) as unknown as typeof c.placement.conditions } }
+          : c,
+      ),
+      tenants: d.tenants.map((t) =>
+        t.preference.kind === 'all'
+          ? { ...t, preference: { ...t.preference, conditions: t.preference.conditions.map((x) => (x.kind === 'withinStation' ? { ...x, distance: x.distance - 1 } : x)) as unknown as typeof t.preference.conditions } }
+          : t,
+      ),
+      contracts: d.contracts.map((c) =>
+        ['station_shops', 'station_factories'].includes(c.key) && 'distance' in c.condition
+          ? { ...c, condition: { ...c.condition, distance: (c.condition as { distance: number }).distance - 1 } as typeof c.condition }
+          : c,
+      ),
+    }),
+  },
   v01: {
     label: 'v0.1 に戻す(駅の隣の建物・受付順の入れ替え・公募6件)',
     apply: (d) => ({
@@ -41,6 +63,31 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
   rotate: { label: '毎ラウンド受付順の先頭を最後尾へ', apply: constants({ rotateOrderEachRound: true }) },
   money4: { label: '資金4につき1点', apply: constants({ moneyPerPoint: 4 }) },
   evict4: { label: '立ち退き料の上乗せ 2→4', apply: constants({ evictionPremium: 4 }) },
+  through: { label: '道は建物に隣接する区画にも敷ける', apply: constants({ roadsConnectThroughBuildings: true }) },
+  evictBuild: { label: '立ち退きは建物の行動でだけ選べる', apply: constants({ evictOnlyForBuildings: true }) },
+  wideStation: {
+    label: '駅からの距離の立地条件・好み・公募を1ずつ広げる',
+    apply: (d) => ({
+      ...d,
+      cards: d.cards.map((c) =>
+        c.placement.kind === 'all'
+          ? { ...c, placement: { ...c.placement, conditions: c.placement.conditions.map((x) => (x.kind === 'withinStation' ? { ...x, distance: x.distance + 1 } : x)) as unknown as typeof c.placement.conditions } }
+          : c,
+      ),
+      tenants: d.tenants.map((t) =>
+        t.preference.kind === 'all'
+          ? { ...t, preference: { ...t.preference, conditions: t.preference.conditions.map((x) => (x.kind === 'withinStation' ? { ...x, distance: x.distance + 1 } : x)) as unknown as typeof t.preference.conditions } }
+          : t,
+      ),
+      contracts: d.contracts.map((c) =>
+        ['station_shops', 'station_factories', 'two_gateways'].includes(c.key) && 'distance' in c.condition
+          ? { ...c, condition: { ...c.condition, distance: (c.condition as { distance: number }).distance + 1 } as typeof c.condition }
+          : c,
+      ),
+    }),
+  },
+  roadCap2: { label: '道1つあたりの得点の上限 2', apply: constants({ roadPointsMaxPerRoad: 2 }) },
+  roadCap3: { label: '道1つあたりの得点の上限 3', apply: constants({ roadPointsMaxPerRoad: 3 }) },
   evict3: { label: '立ち退き料の上乗せ 2→3', apply: constants({ evictionPremium: 3 }) },
   ap4: { label: '1ラウンドの行動力 3→4', apply: constants({ actionPointsPerRound: 4 }) },
   road0: { label: '道の費用 1→0', apply: constants({ roadCost: 0 }) },

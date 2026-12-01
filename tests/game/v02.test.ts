@@ -1,9 +1,9 @@
-// rules.md v0.2 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
+// rules.md v0.2・v0.3 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
 import { describe, expect, it } from 'vitest';
 import type { GameData } from '../../src/data';
-import { cardCells } from '../../src/game';
+import { cardCells, scoreNow } from '../../src/game';
 import { FIXTURE_DATA } from '../fixtures/data';
-import { at, eventsOf, finishDesign, giveCard, putPlan, putRoad, refresh, setRecruit, setupGame } from './helpers';
+import { at, eventsOf, finishDesign, giveCard, move, putBuilding, putPlan, putRoad, refresh, setRecruit, setupGame } from './helpers';
 
 const withRules = (over: Partial<GameData['constants']>): GameData => ({ ...FIXTURE_DATA, constants: { ...FIXTURE_DATA.constants, ...over } });
 
@@ -49,5 +49,53 @@ describe('v0.2 の規則', () => {
     s = finishDesign(s);
     expect(s.phase).toBe('over');
     expect(s.order).toEqual(before);
+  });
+});
+
+describe('v0.3 の規則', () => {
+  // rules.md v0.3 7.2: 道は建物に隣接する区画にも敷ける。
+  it('道は建物の先へ伸ばせる', () => {
+    const s = setupGame({ data: withRules({ roadsConnectThroughBuildings: true }) });
+    putRoad(s, 'a2', 1);
+    putBuilding(s, 'a3', 1, 'store#1');
+    refresh(s);
+    expect(s.pending?.options).toContain('road:a4');
+    const off = setupGame();
+    putRoad(off, 'a2', 1);
+    putBuilding(off, 'a3', 1, 'store#1');
+    refresh(off);
+    expect(off.pending?.options).not.toContain('road:a4');
+  });
+
+  // rules.md v0.3 8.7.0: 立ち退きは建物の行動でだけ選べる。
+  it('道の行動では立ち退きを選べない', () => {
+    let s = setupGame({ data: withRules({ evictOnlyForBuildings: true }) });
+    setRecruit(s, []);
+    putPlan(s, 0, { kind: 'road', cell: 'a2' });
+    putPlan(s, 0, { kind: 'building', cardId: 'nagaya#1', cell: 'b1' });
+    putBuilding(s, 'a2', 1, 'store#1');
+    putBuilding(s, 'b1', 1, 'store#2');
+    const p = s.players[0];
+    if (p !== undefined) p.declared = true;
+    s = finishDesign(refresh(s));
+    expect(s.pending?.options).not.toContain('evict');
+    s = move(s, 'withdraw');
+    expect(s.pending?.options).toContain('evict');
+  });
+
+  // rules.md v0.3 11.4: 道・橋1つあたりの得点は2点まで。
+  it('道1つあたりの得点の上限', () => {
+    const s = setupGame({ data: withRules({ roadPointsMaxPerRoad: 2 }) });
+    putRoad(s, 'b2', 0);
+    putBuilding(s, 'a2', 1, 'store#1');
+    putBuilding(s, 'b1', 1, 'store#2');
+    putBuilding(s, 'b3', 1, 'store#3');
+    expect(scoreNow(s, 0).roads).toBe(2);
+    const off = setupGame();
+    putRoad(off, 'b2', 0);
+    putBuilding(off, 'a2', 1, 'store#1');
+    putBuilding(off, 'b1', 1, 'store#2');
+    putBuilding(off, 'b3', 1, 'store#3');
+    expect(scoreNow(off, 0).roads).toBe(3);
   });
 });
