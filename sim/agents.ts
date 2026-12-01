@@ -71,7 +71,13 @@ const buildValue = (s: GameState, seat: number, cardId: string, cell: number, pr
     v -= around.filter((n) => model[n]?.kind === 'building' && model[n]?.owner === seat && cardDefOf(s, (model[n] as { cardId: string }).cardId).category === 'house').length;
   }
   if (def.traits.includes('green')) {
-    v += 0.7 * around.filter((n) => model[n]?.kind === 'building' && cardDefOf(s, (model[n] as { cardId: string }).cardId).category === 'house').length;
+    // 緑は隣の住宅の補正(+1)と、緑を好む入居者(家族・喫茶店)、邸宅の立地条件に効く。隣の空き区画も将来の住宅の候補として数える。
+    v += 1.2 * around.filter((n) => model[n]?.kind === 'building' && cardDefOf(s, (model[n] as { cardId: string }).cardId).category === 'house').length;
+    v += 0.5 * around.filter((n) => model[n] === null && (s.board.terrain[n] === 'plain' || s.board.terrain[n] === 'hill')).length;
+  }
+  if (def.category === 'public') {
+    // 公共の建物は入居者なしで得点になり、公園都市・憩いの広場・川辺の公園などの公募にも数える。
+    v += 1;
   }
   v += profile.road * 0.5 * around.filter((n) => (model[n]?.kind === 'road' || model[n]?.kind === 'bridge') && model[n]?.owner === seat).length;
   const cost = def.cost + (s.board.terrain[cell] === 'hill' ? s.config.data.constants.hillSurcharge : 0);

@@ -41,6 +41,7 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
   rotate: { label: '毎ラウンド受付順の先頭を最後尾へ', apply: constants({ rotateOrderEachRound: true }) },
   money4: { label: '資金4につき1点', apply: constants({ moneyPerPoint: 4 }) },
   evict4: { label: '立ち退き料の上乗せ 2→4', apply: constants({ evictionPremium: 4 }) },
+  evict3: { label: '立ち退き料の上乗せ 2→3', apply: constants({ evictionPremium: 3 }) },
   ap4: { label: '1ラウンドの行動力 3→4', apply: constants({ actionPointsPerRound: 4 }) },
   road0: { label: '道の費用 1→0', apply: constants({ roadCost: 0 }) },
   contractsEasier: {
