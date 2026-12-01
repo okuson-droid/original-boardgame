@@ -27,3 +27,19 @@ export { explain } from './explain';
 export { generateBoard, validateBoard } from './board';
 export { cellName, parseCell, neighbors } from './cells';
 export type * from './types';
+export {
+  CATEGORY_NAME,
+  CATEGORY_LETTER,
+  TRAIT_NAME,
+  TENANT_TYPE_NAME,
+  PHASE_NAME,
+  PENDING_NAME,
+  seatName,
+  cardDef,
+  tenantDef,
+  contractDef,
+  cardSummary,
+  tenantSummary,
+  eventText,
+  displayEvents,
+} from './text';

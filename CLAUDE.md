@@ -8,14 +8,17 @@
 - `claude/tuning_log.md` — バランス調整の記録(問題・仮説・変更点・検証・採否と理由)。
 - `decisions.md` — 設計判断の記録と現在の段階。
 - `docs/instructions/` — 段階ごとの指示書。作業はこの指示書の範囲だけを行う。
+- `ui_design.md` — 画面の設計(確定版)。画面の作業はこの文書の範囲だけを行う。
 
 ## 構成
 
 - `src/game/` — ゲームロジック。純粋関数のみ。`src/ui/`・`src/net/`・`tools/` を import しない。
 - `src/data/` — カード・入居者・公募・調整用の数値(型付き)。
-- `src/ui/` — 画面。人1人と AI 2人の対戦(decisions.md I-032)。GitHub Pages で公開する。
+- `src/ui/` — 画面(ローカル。席ごとに人/AI)。1枚の HTML にまとめ、GitHub Pages で公開する。
+- `src/ai/` — 打ち手(AI)。画面と `sim/` が使う。`src/game/` と `src/data/` だけに依存する。
 - `src/net/` — オンライン同期(未着手)。
 - `tests/` — 単体テストと性質テスト(Vitest)。
+- `e2e/` — 受け入れ検査(Playwright)。3つのレイアウトで自動対戦を流す。
 - `tools/play/` — 対話プレイ用のコマンド。AI が1手ずつ打つ。`src/game/` と `src/data/` だけに依存する。
 - `docs/dev/` — 領域ごとの約束事。
 - `docs/playtest/` — 対局の記録と所見、打ち手に渡す説明。
@@ -26,7 +29,8 @@
 
 - `npm run typecheck` — 型検査。
 - `npm test` — 単体テストと性質テスト。
-- `npm run build` — ビルド。
+- `npm run build` — ビルド(`dist/index.html` の1枚)。
+- `npm run e2e` — 受け入れ検査。ビルドして `vite preview` で開き、3つのレイアウトで自動対戦を流す。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では失敗しても止めない。
 - `npm run play -- <コマンド>` — 対話プレイ。`npm run play -- --help` で一覧を出す。約束事は `docs/dev/play-cli.md` にある。
 - `npm run play:measure` — 対話プレイの `show` の出力の量を数える。
@@ -48,9 +52,10 @@
 - ゲームロジック: `rules.md`、`docs/dev/game-logic.md`
 - 盤面の生成: `rules.md` 3.3、`docs/dev/board-generation.md`
 - 対話プレイのコマンド: `docs/dev/play-cli.md`、`docs/dev/game-logic.md`
+- 画面: `ui_design.md`、`docs/dev/ui.md`
 - AI として対局する: `docs/playtest/player-guide.md` だけを読む。対局の記録ファイルと `src/` を直接読まない。
 
 ## 既知の制約
 
-- 画面は人1人と AI 2人の対戦だけである。オンライン対戦は未実装である。
+- 画面は第4段階の後半の骨格(4b-1)まで。参照の機能(4b-2)と記録の再生(4b-3)、オンライン対戦は未実装である。
 - ルールには既知の問題がある(`rules.md` 付録A)。バランス調整は `claude/tuning_log.md` に記録して進める(decisions.md D-004)。

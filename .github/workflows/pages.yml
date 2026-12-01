@@ -1,4 +1,4 @@
-# main の内容をビルドし、GitHub Pages に対戦の画面として公開する。
+# main の内容を検査してビルドし、1枚の HTML を GitHub Pages に公開する。
 # 使う前に、リポジトリの Settings → Pages → Build and deployment の Source を「GitHub Actions」にする。
 name: Pages
 
@@ -26,6 +26,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # 型検査・テスト・受け入れ検査が通ったときだけ公開する。
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
