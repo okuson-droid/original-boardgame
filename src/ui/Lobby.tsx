@@ -4,6 +4,8 @@ import type { PlayerCount } from '../data';
 import { DEFAULT_DATA } from '../game';
 import { ReferenceDialog } from './Reference';
 import { TipLayer } from './Tooltip';
+import type { ReplayRecord } from '../game';
+import { parseRecord } from './replay';
 import type { GameSetup, SeatConfig } from './session';
 
 const RULES_URL = 'https://github.com/okuson-droid/original-boardgame/blob/main/rules.md';
@@ -21,6 +23,12 @@ export const PROFILE_NAME: Readonly<Record<string, string>> = {
 
 const DEFAULT_PROFILES = ['roads', 'commerce', 'housing'];
 
+/** 記録の局面から遊ぶときの席(humanSeat だけ人、ほかは AI)。 */
+export const seatsWithHuman = (players: number, humanSeat: number): SeatConfig[] =>
+  Array.from({ length: players }, (_, i): SeatConfig =>
+    i === humanSeat ? { kind: 'human', name: 'あなた', profile: null } : { kind: 'ai', name: `AI ${i}`, profile: DEFAULT_PROFILES[i % 3] ?? 'balanced' },
+  );
+
 const defaultSeats = (): SeatConfig[] => [
   { kind: 'human', name: 'あなた', profile: null },
   ...DEFAULT_PROFILES.map((profile, i): SeatConfig => ({ kind: 'ai', name: `AI ${i + 1}`, profile })),
@@ -31,6 +39,7 @@ type Props = {
   readonly canContinue: boolean;
   readonly onContinue: () => void;
   readonly onStart: (setup: GameSetup) => void;
+  readonly onReplay: (record: ReplayRecord) => void;
 };
 
 const freshSeed = (): number => {
@@ -40,11 +49,12 @@ const freshSeed = (): number => {
   return (buffer[0] ?? 1) % 1_000_000_000;
 };
 
-export const Lobby = ({ initialSeed, canContinue, onContinue, onStart }: Props) => {
+export const Lobby = ({ initialSeed, canContinue, onContinue, onStart, onReplay }: Props) => {
   const [players, setPlayers] = useState<PlayerCount>(3);
   const [seats, setSeats] = useState<SeatConfig[]>(defaultSeats);
   const [seedText, setSeedText] = useState(initialSeed === null ? '' : String(initialSeed));
   const [reference, setReference] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const used = seats.slice(0, players);
   const humans = used.filter((s) => s.kind === 'human').length;
 
@@ -134,6 +144,36 @@ export const Lobby = ({ initialSeed, canContinue, onContinue, onStart }: Props) 
       >
         対局を始める
       </button>
+      <h2>記録</h2>
+      <p>
+        <label className="file-button">
+          記録を読み込んで再生する
+          <input
+            type="file"
+            accept="application/json,.json"
+            data-ui="import"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file === undefined) return;
+              void file.text().then((text) => {
+                const parsed = parseRecord(text);
+                if ('error' in parsed) setImportError(parsed.error);
+                else {
+                  setImportError(null);
+                  onReplay(parsed.record);
+                }
+              });
+            }}
+          />
+        </label>
+      </p>
+      {importError !== null && (
+        <p className="bad" role="alert">
+          読み込めませんでした: {importError}
+        </p>
+      )}
+      <p className="muted">対話プレイのコマンド(npm run play)の記録も読み込めます。</p>
       {reference && <ReferenceDialog data={DEFAULT_DATA} state={null} seatName={(s) => `席${s}`} onClose={() => setReference(false)} />}
       <TipLayer />
       <p className="muted">対局はこのブラウザに自動で保存され、再読み込みしても続きから遊べます。AI はシミュレーション用の打ち手で、あまり強くありません。</p>

@@ -8,12 +8,13 @@ type Props = {
   readonly state: GameState;
   readonly view: PlayerView;
   readonly setup: GameSetup;
-  readonly clock: Clock;
-  readonly now: number;
-  readonly limitMs: number;
+  /** 思考時間と制限時間。再生の画面では持たない。 */
+  readonly clock?: Clock;
+  readonly now?: number;
+  readonly limitMs?: number;
 };
 
-export const Plaques = ({ state, view, setup, clock, now, limitMs }: Props) => (
+export const Plaques = ({ state, view, setup, clock, now = 0, limitMs = 0 }: Props) => (
   <div className="plaques">
     {view.order.map((seat, i) => {
       const p = view.players[seat];
@@ -22,7 +23,7 @@ export const Plaques = ({ state, view, setup, clock, now, limitMs }: Props) => (
       const buildings = view.city.filter((s) => s?.kind === 'building' && s.owner === seat).length;
       const turn = view.pending?.player === seat;
       const score = scoreNow(state, seat);
-      const remaining = config?.kind === 'human' && turn ? designRemaining(clock, seat, now, limitMs) : null;
+      const remaining = clock !== undefined && config?.kind === 'human' && turn ? designRemaining(clock, seat, now, limitMs) : null;
       return (
         <div key={seat} className={`plaque seat-bg-${seat} ${turn ? 'turn' : ''} ${seat === view.viewer ? 'viewer' : ''}`}>
           <div className="plaque-head">
@@ -49,9 +50,11 @@ export const Plaques = ({ state, view, setup, clock, now, limitMs }: Props) => (
             <span className="wide" data-tip={`建物 ${buildings}・得た公募 ${p.contracts.length}件`}>
               建{buildings}・公募{p.contracts.length}
             </span>
-            <span className="wide" data-tip="思考時間(その人の選択を待っていた時間の合計)">
-              考 {formatDuration(thinkingTime(clock, seat, now))}
-            </span>
+            {clock !== undefined && (
+              <span className="wide" data-tip="思考時間(その人の選択を待っていた時間の合計)">
+                考 {formatDuration(thinkingTime(clock, seat, now))}
+              </span>
+            )}
           </div>
         </div>
       );

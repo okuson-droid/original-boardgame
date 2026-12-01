@@ -116,6 +116,10 @@ const autoplay = async (page: Page, seed: number, humans: number[]) => {
   await page.locator('[data-ui="view-board"]').click();
   await page.locator('[data-ui="back-to-result"]').click();
   await expect(page.locator('[data-ui="view-board"]')).toBeVisible();
+  // 終局した対局の記録を再生できる(最後の手数で開く)。
+  await page.locator('[data-ui="replay"]').click();
+  await expect(page.locator('[data-ui="replay-close"]')).toBeVisible();
+  await expect(page.locator('.side')).toContainText('最終得点');
 };
 
 test('人1人と AI 2人で最後まで打ち切る', async ({ page }) => {

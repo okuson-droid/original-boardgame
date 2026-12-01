@@ -17,11 +17,13 @@ import {
   viewFor,
   type GameState,
   type PlayerView,
+  type ReplayRecord,
 } from '../game';
 import { Band, type BandButton } from './Band';
 import { BoardView } from './BoardView';
 import { advanceClock, startClock, thinkingTime, type Turn } from './clock';
 import { cautionFor } from './confirm';
+import { downloadRecord } from './files';
 import { activeCells, cellLabel, gestureOf, liftables, optionAtCell, sameLift, type Lift } from './gestures';
 import { Magnifier } from './Magnifier';
 import { ContractsPanel, LogPanel, MyPanel, SafetyNet, TownPanel, type Enlarged, type LogLine } from './Panels';
@@ -37,6 +39,7 @@ import {
   undo,
   undoableCount,
   undoToTurnStart,
+  type GameSetup,
   type Session,
 } from './session';
 import { aiDelay, type Settings } from './settings';
@@ -52,6 +55,8 @@ type Props = {
   readonly settings: Settings;
   readonly onSettings: (s: Settings) => void;
   readonly onExit: () => void;
+  /** 終局した対局の記録を再生する。 */
+  readonly onReplay: (record: ReplayRecord, setup: GameSetup) => void;
 };
 
 const SHORT: Readonly<Record<string, string>> = {
@@ -118,7 +123,7 @@ const cellInfo = (state: GameState, view: PlayerView, cell: number, seatName: (s
 
 const turnOf = (state: GameState): Turn => ({ seat: state.pending?.player ?? null, round: state.round, designing: state.phase === 'design' });
 
-export const GameView = ({ initial, initialThinking, settings, onSettings, onExit }: Props) => {
+export const GameView = ({ initial, initialThinking, settings, onSettings, onExit, onReplay }: Props) => {
   const [session, setSession] = useState(initial);
   const state = currentState(session);
   const { setup } = session;
@@ -391,6 +396,9 @@ export const GameView = ({ initial, initialThinking, settings, onSettings, onExi
                   <input type="checkbox" checked={settings.autoExec} onChange={(e) => onSettings({ ...settings, autoExec: e.target.checked })} />
                   実行の場面は自動で実行する(撤回を選ばない)
                 </label>
+                <button type="button" className="small" data-ui="export" onClick={() => downloadRecord(session.record)}>
+                  記録を書き出す
+                </button>
                 <label>
                   速さ{' '}
                   <select
@@ -533,6 +541,12 @@ export const GameView = ({ initial, initialThinking, settings, onSettings, onExi
             <div className="result-buttons">
               <button type="button" data-ui="view-board" onClick={() => setShowResult(false)}>
                 盤面を見る
+              </button>
+              <button type="button" data-ui="replay" onClick={() => onReplay(session.record, setup)}>
+                記録を再生する
+              </button>
+              <button type="button" data-ui="export" onClick={() => downloadRecord(session.record)}>
+                記録を書き出す
               </button>
               <button type="button" className="primary" data-ui="new-game" onClick={onExit}>
                 ロビーへ
