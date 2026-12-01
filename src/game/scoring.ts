@@ -44,7 +44,8 @@ const scoreOf = (state: GameState, seat: number): Unranked => {
   // 11.5 公募。
   const contracts = player.contracts.length * constants.contractPoints;
   // 11.6 資金。
-  const money = Math.floor(player.money / constants.moneyPerPoint);
+  const rawMoney = Math.floor(player.money / constants.moneyPerPoint);
+  const money = constants.moneyPointsMax > 0 ? Math.min(constants.moneyPointsMax, rawMoney) : rawMoney;
   return { seat, buildings, houseBonus, roads, contracts, money, total: buildings + houseBonus + roads + contracts + money };
 };
 

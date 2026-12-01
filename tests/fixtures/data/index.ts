@@ -39,6 +39,8 @@ export const FIXTURE_DATA: GameData = {
     roadPointsMaxPerRoad: 0,
     evictOnlyEmpty: false,
     roadPointsOwnBuildingsOnly: false,
+    redesignMaxDistance: 0,
+    moneyPointsMax: 0,
   },
   boardGeneration: { riverLengthExtra: 4, bankMinShareDivisor: 4, stationMinPlainNeighbors: 2 },
   cards: [

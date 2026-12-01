@@ -327,7 +327,7 @@ const cmdWait = async (args: Args, ctx: Context): Promise<Result> => {
     }
     if (ctx.now() - start >= timeoutSec * 1000) {
       return fail(
-        `時間切れ(${timeoutSec}秒)。いまはラウンド${loaded.state.round}・${PHASE_NAME[loaded.state.phase]}で、選択待ちは${seatName(loaded.state.pending.player)}にある。`,
+        `時間切れ(${timeoutSec}秒)。いまはラウンド${loaded.state.round}・${PHASE_NAME[loaded.state.phase]}で、選択待ちは${seatName(loaded.state.pending.player)}にある。最後の手から約${Math.max(0, Math.round((ctx.now() - ctx.store.modifiedAt(loaded.name)) / 60000))}分たっている。`,
         2,
       );
     }

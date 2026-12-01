@@ -1,6 +1,6 @@
 # ゲームロジック
 
-- 準拠するルール: `rules.md` v0.4
+- 準拠するルール: `rules.md` v0.6
 - 実装: `src/game/`(公開の入口は `src/game/index.ts`)
 - 現在の段階: 第3段階まで。全カード・全入居者・全公募で対局できる。
 
@@ -181,7 +181,7 @@
 - `tests/fixtures/data/full.ts` — 第3段階の時点の `src/data/` の写し。`src/data/` を調整しても変わらない。
 - `npm run test:live` — いまの `src/data/` で乱択プレイアウトを流す検査。CI では走らせるが、失敗しても公開を止めない。
 
-## v0.2〜v0.4 の規則の切り替え
+## v0.2〜v0.6 の規則の切り替え
 
 v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-025・I-027)。テストの固定データは v0.1 の値(無効)である。
 
@@ -194,3 +194,5 @@ v0.2・v0.3 で足した規則は、データで切り替える(decisions.md I-0
 | `roadPointsMaxPerRoad` | 道・橋1つあたりの得点の上限(11.4)。0 なら上限なし | `scoring.ts` |
 | `evictOnlyEmpty` | 入居者のいる建物は立ち退かせられない(8.7.0) | `rules.ts` の `conflictMeans` |
 | `roadPointsOwnBuildingsOnly` | 道の得点は自分の建物だけを数える(11.4) | `scoring.ts` |
+| `redesignMaxDistance` | 設計変更の行き先は、もとの区画からこの区画数以内(8.6.2)。0 なら制限しない | `rules.ts` の `redesignCells` |
+| `moneyPointsMax` | 資金の得点の上限(11.6)。0 なら上限なし | `scoring.ts` |

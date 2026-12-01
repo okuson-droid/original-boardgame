@@ -2,7 +2,7 @@
 import type { CardDef, TenantDef } from '../data';
 import { meetsPlacement, meetsPreference } from './conditions';
 import { evaluateContractKey } from './contracts';
-import { neighbors } from './cells';
+import { distance, neighbors } from './cells';
 import type { Cell, ConflictCause, DraftItem, GameState, PlanItem, SiteItem, Structure } from './types';
 
 /** 判定に使う区画の占有。街や重ね図を表す。 */
@@ -217,7 +217,9 @@ export const redesignCells = (state: GameState, seat: number, item: SiteItem): C
   const model = cityModel(state);
   const surcharge = state.config.data.constants.redesignSurcharge;
   const result: Cell[] = [];
+  const maxDistance = state.config.data.constants.redesignMaxDistance;
   for (let cell = 0; cell < model.length; cell += 1) {
+    if (maxDistance > 0 && distance(cell, item.cell, state.board.size) > maxDistance) continue;
     if (itemFailure(state, model, item, cell) !== null) continue;
     if (player.money < surcharge + itemCost(state, item, cell)) continue;
     result.push(cell);

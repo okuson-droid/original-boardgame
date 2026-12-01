@@ -51,7 +51,9 @@ export const FULL_DATA: GameData = {
     "evictOnlyForBuildings": false,
     "roadPointsMaxPerRoad": 0,
     "evictOnlyEmpty": false,
-    "roadPointsOwnBuildingsOnly": false
+    "roadPointsOwnBuildingsOnly": false,
+    "redesignMaxDistance": 0,
+    "moneyPointsMax": 0
   },
   "boardGeneration": {
     "riverLengthExtra": 4,

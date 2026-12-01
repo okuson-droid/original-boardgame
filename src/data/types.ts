@@ -233,6 +233,10 @@ export type GameConstants = {
   readonly evictOnlyEmpty: boolean;
   /** 道の得点(11.4)は、自分の建物だけを数える。false なら持ち主を問わない。 */
   readonly roadPointsOwnBuildingsOnly: boolean;
+  /** 設計変更の行き先は、もとの区画からこの区画数以内に限る(8.6.2)。0 なら制限しない。 */
+  readonly redesignMaxDistance: number;
+  /** 資金の得点(11.6)の上限。0 なら上限なし。 */
+  readonly moneyPointsMax: number;
 };
 
 /**

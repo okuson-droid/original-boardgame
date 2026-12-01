@@ -45,7 +45,8 @@ export const refText = (data: GameData, topicWord: string | undefined, filter: s
         `  毎ラウンドに来る入居者 人数×${c.tenantsPerRoundPerPlayer}・募集の上限 人数×${c.recruitLimitPerPlayer}・予告が見えるラウンド数 ${c.previewRounds}`,
         `  公募 1対局 ${c.contractsPerGame}件(開始時 ${c.contractsOpenAtStart}、第${c.contractRevealRounds.min}〜第${c.contractRevealRounds.max}ラウンドの収入フェイズに ${c.contractsRevealedPerRound}件ずつ)・得点 ${c.contractPoints}`,
         `  道の費用 ${c.roadCost}・橋の費用 ${c.bridgeCost}・丘の割増 ${c.hillSurcharge}・設計変更の追加費用 ${c.redesignSurcharge}・立ち退き料の上乗せ ${c.evictionPremium}(カードの費用に足す。丘の割増は含めない)`,
-        `  資金 ${c.moneyPerPoint} につき1点(端数は切り捨て)`,
+        `  資金 ${c.moneyPerPoint} につき1点(端数は切り捨て)${c.moneyPointsMax > 0 ? `。資金の得点は ${c.moneyPointsMax} 点まで` : ''}`,
+        `  設計変更の行き先: ${c.redesignMaxDistance > 0 ? `もとの区画から ${c.redesignMaxDistance} 区画以内` : '制限なし'}・道1つの得点の上限 ${c.roadPointsMaxPerRoad > 0 ? c.roadPointsMaxPerRoad : 'なし'}`,
         `  駅に隣接する区画の建物: ${c.noBuildingsNextToStation ? '建てられない' : '建てられる'}・収入フェイズの始めの受付順の入れ替え: ${c.rotateOrderEachRound ? '先頭を最後尾へ' : 'なし'}`,
         `  盤面の一辺 3人で${c.boardSize[3]}・4人で${c.boardSize[4]}・丘 ${c.hillCells.min}〜${c.hillCells.max}区画・史跡 3人で${c.monumentCells[3]}・4人で${c.monumentCells[4]}・駅どうしの最小距離 ${c.minStationDistance}`,
       ].join('\n');

@@ -1,4 +1,4 @@
-// rules.md v0.5 13章の調整用の数値である。
+// rules.md v0.6 13章の調整用の数値である。
 import type { BoardGenerationConstants, GameConstants, PlayerCount } from './types';
 
 export const GAME_CONSTANTS = {
@@ -35,6 +35,8 @@ export const GAME_CONSTANTS = {
   roadPointsMaxPerRoad: 2,
   evictOnlyEmpty: true,
   roadPointsOwnBuildingsOnly: true,
+  redesignMaxDistance: 3,
+  moneyPointsMax: 10,
 } as const satisfies GameConstants;
 
 /** rules.md v0.1 3.3.2 の盤面の生成条件の数値。 */

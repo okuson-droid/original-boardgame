@@ -1,4 +1,4 @@
-// rules.md v0.2〜v0.4 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
+// rules.md v0.2〜v0.6 で足した規則。固定データ(v0.1)の数値に、その規則だけを有効にして確かめる。
 import { describe, expect, it } from 'vitest';
 import type { GameData } from '../../src/data';
 import { cardCells, scoreNow } from '../../src/game';
@@ -126,5 +126,33 @@ describe('v0.4 の規則', () => {
     putBuilding(s, 'b1', 1, 'store#2');
     putBuilding(s, 'b3', 1, 'store#3');
     expect(scoreNow(s, 0).roads).toBe(1);
+  });
+});
+
+describe('v0.6 の規則', () => {
+  // rules.md v0.6 11.6: 資金の得点は10点まで。
+  it('資金の得点の上限', () => {
+    const s = setupGame({ data: withRules({ moneyPointsMax: 10 }) });
+    (s.players[0] as { money: number }).money = 60;
+    (s.players[1] as { money: number }).money = 29;
+    expect(scoreNow(s, 0).money).toBe(10);
+    expect(scoreNow(s, 1).money).toBe(9);
+  });
+
+  // rules.md v0.6 8.6.2: 設計変更の行き先は、もとの区画から3区画以内。
+  it('設計変更の行き先の範囲', () => {
+    const run = (maxDistance: number) => {
+      let s = setupGame({ data: withRules({ redesignMaxDistance: maxDistance }) });
+      setRecruit(s, []);
+      putPlan(s, 0, { kind: 'building', cardId: 'nagaya#1', cell: 'a2' });
+      putBuilding(s, 'a2', 1, 'store#1');
+      const p = s.players[0];
+      if (p !== undefined) p.declared = true;
+      s = finishDesign(refresh(s));
+      return (s.pending?.options ?? []).filter((o) => o.startsWith('redesign:'));
+    };
+    // a2 から b1 は2区画、d5・e4 は6区画。
+    expect(run(0)).toEqual(['redesign:b1', 'redesign:d5', 'redesign:e4']);
+    expect(run(3)).toEqual(['redesign:b1']);
   });
 });

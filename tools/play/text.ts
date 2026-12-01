@@ -93,7 +93,7 @@ export const eventText = (data: GameData, size: number, event: GameEvent): strin
         event.auto && !event.causes.includes('unaffordable') && !event.causes.includes('contract')
           ? '(設計変更できる区画がなく、立ち退きも選べなかった)'
           : '';
-      return `${seatName(event.seat)} の ${event.itemId} を撤回した${event.auto ? '(自動)' : ''}${causes}${why}`;
+      return `${event.auto ? '⚠ ' : ''}${seatName(event.seat)} の ${event.itemId} を撤回した${event.auto ? '(自動)' : ''}${causes}${why}`;
     }
     case 'contract_gained':
       return `${seatName(event.seat)} は公募「${contractDef(data, event.key).name}」を得た`;

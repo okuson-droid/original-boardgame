@@ -60,6 +60,11 @@ export class Store {
     });
   }
 
+  /** 記録を最後に書いた時刻(ミリ秒)。 */
+  modifiedAt(name: string): number {
+    return statSync(this.pathOf(name)).mtimeMs;
+  }
+
   /** 名前を省いたときに使う対局の名前。 */
   currentName(): string {
     const path = join(this.dir, 'current');
