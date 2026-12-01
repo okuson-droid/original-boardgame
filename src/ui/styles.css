@@ -1,0 +1,544 @@
+/* 対局の画面の見た目である。 */
+:root {
+  --bg: #f6f3ec;
+  --panel: #fffdf8;
+  --text: #2b2a27;
+  --muted: #77736a;
+  --line: #ddd6c8;
+  --accent: #b5562b;
+  --plain: #ece6d6;
+  --river: #9cc3dc;
+  --hill: #cdb98f;
+  --monument: #b9a3c9;
+  --station: #4a4a4a;
+  --seat0: #2f6fb3;
+  --seat1: #c2452f;
+  --seat2: #3c8a4a;
+  --seat3: #8a5fb0;
+  --active: #f2b233;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1c1a;
+    --panel: #272623;
+    --text: #ebe7de;
+    --muted: #a49f94;
+    --line: #3d3b36;
+    --plain: #3a372f;
+    --river: #2f5770;
+    --hill: #5f5338;
+    --monument: #5a4a6b;
+    --station: #151515;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.good {
+  color: var(--seat2);
+  font-size: 0.85em;
+}
+
+.bad {
+  color: var(--seat1);
+  font-size: 0.85em;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.small {
+  margin-left: 6px;
+  font-size: 0.8em;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* 始める画面 */
+.title {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  line-height: 1.7;
+}
+
+.title-start {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.title-start input {
+  margin-left: 8px;
+  width: 9em;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* 対局の画面 */
+.game {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.status {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.status-main {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.turn {
+  color: var(--muted);
+}
+
+.turn.mine {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.status-order {
+  margin-top: 4px;
+  font-size: 0.9em;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 4px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.seat-0 {
+  background: var(--seat0);
+}
+.seat-1 {
+  background: var(--seat1);
+}
+.seat-2 {
+  background: var(--seat2);
+}
+.seat-3 {
+  background: var(--seat3);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.left {
+  position: sticky;
+  top: 84px;
+}
+
+@media (max-width: 860px) {
+  .left {
+    position: static;
+  }
+}
+
+/* 盤面 */
+.board-wrap {
+  width: 100%;
+  max-width: 600px;
+}
+
+.board-cols {
+  display: grid;
+  font-size: 0.75em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.board-body {
+  display: grid;
+  grid-template-columns: 1.2em 1fr;
+}
+
+.board-rows {
+  display: grid;
+  font-size: 0.75em;
+  color: var(--muted);
+  align-items: center;
+}
+
+.board {
+  display: grid;
+  gap: 2px;
+  aspect-ratio: 1;
+}
+
+.cell {
+  position: relative;
+  border: none;
+  border-radius: 4px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(10px, 2.6vw, 16px);
+}
+
+.t-plain {
+  background: var(--plain);
+}
+.t-river {
+  background: var(--river);
+}
+.t-hill {
+  background: var(--hill);
+}
+.t-monument {
+  background: var(--monument);
+}
+.t-station {
+  background: var(--station);
+  color: #fff;
+}
+
+.cell.active {
+  box-shadow: inset 0 0 0 3px var(--active);
+}
+
+.cell.selected {
+  outline: 3px solid var(--text);
+  outline-offset: -1px;
+}
+
+.terrain-label {
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+}
+
+.piece.building {
+  width: 86%;
+  height: 86%;
+  border-radius: 4px;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.piece.building .occupancy {
+  font-size: 0.6em;
+  font-weight: 400;
+}
+
+.piece.road {
+  width: 100%;
+  height: 40%;
+  font-size: 0.75em;
+}
+
+.piece.plan {
+  width: 82%;
+  height: 82%;
+  border: 2px dashed var(--seat0);
+  border-radius: 4px;
+  color: var(--seat0);
+  background: rgb(255 255 255 / 0.5);
+}
+
+.piece.plan.draft {
+  border-style: dotted;
+}
+
+.legend {
+  margin-top: 6px;
+  font-size: 0.8em;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.cell-info {
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.9em;
+}
+
+.cell-info-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.why {
+  color: var(--seat1);
+  margin-top: 4px;
+}
+
+/* 右の欄 */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 0.92em;
+}
+
+.panel h2 {
+  font-size: 1em;
+  margin: 0 0 6px;
+}
+
+.panel h3 {
+  font-size: 0.92em;
+  margin: 10px 0 4px;
+}
+
+.actions {
+  border-color: var(--accent);
+}
+
+.guide {
+  margin: 4px 0 8px;
+  color: var(--muted);
+}
+
+.thinking {
+  color: var(--muted);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.option-button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.option-button:hover {
+  border-color: var(--accent);
+}
+
+.option-button.warn {
+  border-color: var(--active);
+}
+
+.pitfall {
+  font-size: 0.85em;
+  color: #a66d00;
+  margin-top: 2px;
+}
+
+.tools {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.85em;
+}
+
+.tools button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+}
+
+.hand-card {
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 0.88em;
+}
+
+.hand-card.drawable {
+  border-color: var(--active);
+}
+
+.hand-card.selected {
+  outline: 2px solid var(--accent);
+}
+
+.card-title {
+  font-weight: 700;
+}
+
+.cat {
+  display: inline-block;
+  width: 1.4em;
+  text-align: center;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--muted);
+}
+
+.card-stats,
+.card-place {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.plan,
+.contracts,
+.tenants {
+  margin: 0;
+  padding-left: 1.3em;
+}
+
+.plan li,
+.contracts li,
+.tenants li {
+  margin-bottom: 4px;
+}
+
+.contracts li .option {
+  margin-top: 4px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9em;
+}
+
+th,
+td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+tr.me {
+  font-weight: 700;
+}
+
+.result .primary {
+  margin-top: 12px;
+}
+
+.log {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+.log-phase {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.log-mine {
+  color: var(--seat0);
+}
+
+.footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.result td:nth-child(2),
+.result th:nth-child(2) {
+  text-align: left;
+}

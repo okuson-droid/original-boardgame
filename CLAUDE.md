@@ -13,7 +13,7 @@
 
 - `src/game/` — ゲームロジック。純粋関数のみ。`src/ui/`・`src/net/`・`tools/` を import しない。
 - `src/data/` — カード・入居者・公募・調整用の数値(型付き)。
-- `src/ui/` — 画面(未着手)。
+- `src/ui/` — 画面。人1人と AI 2人の対戦(decisions.md I-032)。GitHub Pages で公開する。
 - `src/net/` — オンライン同期(未着手)。
 - `tests/` — 単体テストと性質テスト(Vitest)。
 - `tools/play/` — 対話プレイ用のコマンド。AI が1手ずつ打つ。`src/game/` と `src/data/` だけに依存する。
@@ -52,5 +52,5 @@
 
 ## 既知の制約
 
-- 画面とオンライン対戦は未実装である。
+- 画面は人1人と AI 2人の対戦だけである。オンライン対戦は未実装である。
 - ルールには既知の問題がある(`rules.md` 付録A)。バランス調整は `claude/tuning_log.md` に記録して進める(decisions.md D-004)。
