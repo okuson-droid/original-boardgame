@@ -31,6 +31,8 @@ export type SavedGame = {
   readonly format: 1;
   readonly setup: GameSetup;
   readonly record: ReplayRecord;
+  /** 席ごとの思考時間の合計(ミリ秒)。画面だけの値で、局面には関わらない。 */
+  readonly thinking?: readonly number[];
 };
 
 export type Session = {
@@ -70,7 +72,12 @@ export const sessionFromSaved = (saved: SavedGame, data: GameData = DEFAULT_DATA
   }, base);
 };
 
-export const toSaved = (session: Session): SavedGame => ({ format: 1, setup: session.setup, record: session.record });
+export const toSaved = (session: Session, thinking?: readonly number[]): SavedGame => ({
+  format: 1,
+  setup: session.setup,
+  record: session.record,
+  ...(thinking === undefined ? {} : { thinking }),
+});
 
 const appendMove = (session: Session, option: string): Session => {
   const state = currentState(session);

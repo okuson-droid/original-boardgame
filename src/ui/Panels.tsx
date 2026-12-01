@@ -1,10 +1,12 @@
 // 個人の場・街の情報・公募・ログ・安全網の欄である。画面の持ち主の情報だけを出す。
+import { useState } from 'react';
 import type { GameData } from '../data';
 import {
   CATEGORY_NAME,
   TENANT_TYPE_NAME,
   TRAIT_NAME,
   cardDef,
+  cardSummary,
   cellName,
   contractDef,
   contractStatus,
@@ -14,10 +16,11 @@ import {
   planCost,
   scoreNow,
   tenantDef,
+  tenantSummary,
   type GameState,
   type PlayerView,
 } from '../game';
-import { CategoryBadge } from './assets/icons';
+import { CategoryBadge, ZoomIcon } from './assets/icons';
 import { gestureOf, liftKey, sameLift, type Lift } from './gestures';
 import type { GameSetup } from './session';
 
@@ -31,11 +34,21 @@ type Common = {
   readonly liftable: readonly Lift[];
   readonly onLift: (lift: Lift) => void;
   readonly onChoose: (option: string) => void;
+  readonly onEnlarge: (target: Enlarged) => void;
 };
+
+/** 拡大して見る物。 */
+export type Enlarged = { readonly kind: 'card' | 'tenant' | 'contract'; readonly id: string };
+
+const EnlargeButton = ({ onClick, name }: { readonly onClick: () => void; readonly name: string }) => (
+  <button type="button" className="enlarge" data-ui="enlarge" aria-label={`${name}を拡大`} onClick={onClick}>
+    <ZoomIcon />
+  </button>
+);
 
 const nameOf = (setup: GameSetup, seat: number) => setup.seats[seat]?.name ?? `席${seat}`;
 
-const CardFace = ({ data, cardId }: { readonly data: GameData; readonly cardId: string }) => {
+export const CardFace = ({ data, cardId }: { readonly data: GameData; readonly cardId: string }) => {
   const def = cardDef(data, cardId);
   const capacity = def.capacity === null ? 'なし' : `${TENANT_TYPE_NAME[def.capacity.tenantType]}${def.capacity.count}`;
   return (
@@ -71,7 +84,7 @@ const ItemButtons = ({ state, options, itemId, onChoose }: Pick<Common, 'state' 
   </span>
 );
 
-export const MyPanel = ({ state, view, data, options, lift, liftable, onLift, onChoose }: Common) => {
+export const MyPanel = ({ state, view, data, options, lift, liftable, onLift, onChoose, onEnlarge }: Common) => {
   const self = view.self;
   const me = view.players[view.viewer];
   if (self === null || me === undefined) return <p className="muted">観戦中です。手札と図面は表示しません。</p>;
@@ -97,18 +110,21 @@ export const MyPanel = ({ state, view, data, options, lift, liftable, onLift, on
           const l: Lift = { type: 'card', id };
           const can = liftable.some((x) => sameLift(x, l));
           return (
-            <button
-              key={id}
-              type="button"
-              className={`hand-card ${can ? 'can' : ''} ${sameLift(lift, l) ? 'lifted' : ''}`}
-              data-hand-card={id}
-              data-owner={view.viewer}
-              data-target={can ? liftKey(l) : undefined}
-              data-ui={can ? undefined : 'card'}
-              onClick={() => can && onLift(l)}
-            >
-              <CardFace data={data} cardId={id} />
-            </button>
+            <div key={id} className="hand-slot">
+              <button
+                type="button"
+                className={`hand-card ${can ? 'can' : ''} ${sameLift(lift, l) ? 'lifted' : ''}`}
+                data-hand-card={id}
+                data-owner={view.viewer}
+                data-target={can ? liftKey(l) : undefined}
+                data-ui={can ? undefined : 'card'}
+                data-tip={cardSummary(cardDef(data, id))}
+                onClick={() => can && onLift(l)}
+              >
+                <CardFace data={data} cardId={id} />
+              </button>
+              <EnlargeButton name={cardDef(data, id).name} onClick={() => onEnlarge({ kind: 'card', id })} />
+            </div>
           );
         })}
       </div>
@@ -152,7 +168,7 @@ export const MyPanel = ({ state, view, data, options, lift, liftable, onLift, on
   );
 };
 
-export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift }: Common) => {
+export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift, onEnlarge }: Common) => {
   const limit = view.players.length * data.constants.recruitLimitPerPlayer;
   const leaving = view.round >= data.constants.rounds ? 0 : Math.max(0, view.recruit.length + view.preview.length - limit);
   const size = view.board.size;
@@ -166,18 +182,20 @@ export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift }: 
           const can = liftable.some((x) => sameLift(x, l));
           const fits = view.viewer < 0 ? [] : fitCells(state, view.viewer, id);
           return (
-            <li key={id}>
+            <li key={id} className="tenant-slot">
               <button
                 type="button"
                 className={`tenant ${can ? 'can' : ''} ${sameLift(lift, l) ? 'lifted' : ''}`}
                 data-target={can ? liftKey(l) : undefined}
                 data-ui={can ? undefined : 'tenant'}
+                data-tip={tenantSummary(def)}
                 onClick={() => can && onLift(l)}
               >
                 <strong>{def.name}</strong> {TENANT_TYPE_NAME[def.tenantType]}・家賃{def.rent}・好み: {def.preference.text}
                 {fits.length > 0 && <span className="good">(迎えられる区画: {fits.map((c) => cellName(c, size)).join(' ')})</span>}
                 {i < leaving && <span className="muted">(次の収入フェイズで去る見込み)</span>}
               </button>
+              <EnlargeButton name={def.name} onClick={() => onEnlarge({ kind: 'tenant', id })} />
             </li>
           );
         })}
@@ -187,7 +205,7 @@ export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift }: 
         {view.preview.map((id) => {
           const def = tenantDef(data, id);
           return (
-            <li key={id} className="tenant static">
+            <li key={id} className="tenant static" data-tip={tenantSummary(def)}>
               <strong>{def.name}</strong> {TENANT_TYPE_NAME[def.tenantType]}・家賃{def.rent}・好み: {def.preference.text}
             </li>
           );
@@ -201,7 +219,7 @@ export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift }: 
   );
 };
 
-export const ContractsPanel = ({ state, view, data, setup, options, onChoose }: Common) => (
+export const ContractsPanel = ({ state, view, data, setup, options, onChoose, onEnlarge }: Common) => (
   <ul className="contracts">
     {(view.viewer < 0 ? [] : contractStatus(state, view.viewer)).map((c) => {
       const option = `contract:${c.key}`;
@@ -215,9 +233,12 @@ export const ContractsPanel = ({ state, view, data, setup, options, onChoose }: 
             ? '重ね図で達成しています'
             : `重ね図では、あと: ${c.detail}`;
       return (
-        <li key={c.key} className="contract">
-          <div>
-            <strong>{c.name}</strong>({data.constants.contractPoints}点) {c.text}
+        <li key={c.key} className="contract" data-tip={`${c.name}(${data.constants.contractPoints}点): ${c.text}。${status}`}>
+          <div className="contract-head">
+            <span>
+              <strong>{c.name}</strong>({data.constants.contractPoints}点) {c.text}
+            </span>
+            <EnlargeButton name={c.name} onClick={() => onEnlarge({ kind: 'contract', id: c.key })} />
           </div>
           <div className="muted">
             {status}
@@ -242,15 +263,32 @@ export const ContractsPanel = ({ state, view, data, setup, options, onChoose }: 
 
 export type LogLine = { readonly key: string; readonly seat: number | null; readonly text: string; readonly heading: boolean };
 
-export const LogPanel = ({ lines }: { readonly lines: readonly LogLine[] }) => (
-  <div className="log">
-    {lines.map((l) => (
-      <div key={l.key} className={`log-line ${l.heading ? 'log-heading' : ''} ${l.seat === null ? '' : `log-seat-${l.seat}`}`}>
-        {l.text}
+/** ログ。行ごとに主体の席の色の帯を付け、席で絞り込める(見出しと、席のない行は常に出す)。 */
+export const LogPanel = ({ lines, setup }: { readonly lines: readonly LogLine[]; readonly setup: GameSetup }) => {
+  const [only, setOnly] = useState<number | null>(null);
+  const shown = only === null ? lines : lines.filter((l) => l.seat === null || l.seat === only);
+  return (
+    <div>
+      <div className="log-filter" role="group" aria-label="ログの絞り込み">
+        <button type="button" data-ui="log-all" className={`chip-button ${only === null ? 'on' : ''}`} onClick={() => setOnly(null)}>
+          すべて
+        </button>
+        {setup.seats.map((seat, i) => (
+          <button key={i} type="button" data-ui={`log-seat-${i}`} className={`chip-button seat-bg-${i} ${only === i ? 'on' : ''}`} onClick={() => setOnly(only === i ? null : i)}>
+            {seat.name}
+          </button>
+        ))}
       </div>
-    ))}
-  </div>
-);
+      <div className="log">
+        {shown.map((l) => (
+          <div key={l.key} className={`log-line ${l.heading ? 'log-heading' : ''} ${l.seat === null ? '' : `log-seat-${l.seat}`}`}>
+            {l.text}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 /** 所作のない合法手(受け入れ検査では0件であること)。 */
 export const SafetyNet = ({ state, options, onChoose }: Pick<Common, 'state' | 'options' | 'onChoose'>) => {

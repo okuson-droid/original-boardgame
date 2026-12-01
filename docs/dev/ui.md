@@ -14,6 +14,11 @@
 | `src/ui/GameView.tsx` | 対局の画面。AI の手と自動の回答もここで打つ |
 | `src/ui/BoardView.tsx` | 盤面(SVG)。拡大・移動 |
 | `src/ui/Band.tsx`・`Plaques.tsx`・`Panels.tsx`・`Lobby.tsx` | 帯・札・欄・ロビー |
+| `src/ui/Tooltip.tsx` | 吹き出し(`data-tip`)。画面に1つだけ |
+| `src/ui/Magnifier.tsx` | 拡大の窓(幕を掛けない) |
+| `src/ui/Reference.tsx`・`reference.ts` | 早見表・一覧・建った順。文はデータから組み立てる |
+| `src/ui/clock.ts` | 思考時間と設計フェイズの制限時間(画面だけの値。時刻は呼び出し側が渡す) |
+| `src/ui/sound.ts` | 手番の音(Web Audio) |
 | `src/ui/assets/icons.tsx` | 図案(仮の様式。decisions.md I-033) |
 
 ## 守ること
@@ -23,11 +28,13 @@
 - 属性: ゲームを進める要素に `data-target`(選択肢 ID、`lift:card:<ID>`・`lift:tenant:<ID>`・`confirm`・`reveal`)、進めない要素に `data-ui`、手札に `data-hand-card` と `data-owner` を付ける。区画には `data-cell`(区画の名前)も付ける。
 - 帯のボタンは決まった枠(決定4つ・取り消し3つ)に置き、使わない枠は `visibility: hidden` で場所を残す。
 - 画面に出す文は「です・ます調」にする(コードのコメントと文書は「である調」)。
+- 早見表などの説明の数値は `src/data/` から組み立てる。画面だけが使う数値(制限時間など)は `src/data/screen.ts` に置き、`GameData` には入れない。
+- 吹き出しを出す要素には `data-tip` を付ける。長押しで吹き出しを出した後の押下は手にしない(`Tooltip.tsx`)。
 
 ## 検査
 
 - 単体テスト: `tests/ui/`(固定データ)。
-- 受け入れ検査: `npm run e2e`。`#seed=<数>&speed=none&e2e` で開く。`#e2e` のときだけ `window.__bunkiE2E()` が、画面の持ち主と、他の席の非公開のカードの個体 ID を返す(DOM への漏れの検査に使う)。
+- 受け入れ検査: `npm run e2e`。`e2e/autoplay.spec.ts`(自動対戦)と `e2e/reference.spec.ts`(参照の機能)。`#seed=<数>&speed=none&e2e` で開く。`#e2e` のときだけ `window.__bunkiE2E()` が、画面の持ち主と、他の席の非公開のカードの個体 ID を返す(DOM への漏れの検査に使う)。
 - 自動対戦は `data-target` の要素だけを押し、取り消し(`data-ui`)を押さない。持ち上げたら光る区画を押し、触れる端末のレイアウトでは続けて帯の「決定」を押す。
 
 ## 環境の落とし穴

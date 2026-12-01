@@ -13,19 +13,23 @@ export const browserStorage = (): Store | null => {
   }
 };
 
+export type Loaded = { readonly session: Session; readonly thinking: readonly number[] | undefined };
+
 /** 保存した対局を読む。ない・壊れている・データの版が違う場合は null。 */
-export const loadGame = (storage: Store | null): Session | null => {
+export const loadGame = (storage: Store | null): Loaded | null => {
   try {
     const raw = storage?.getItem(KEY) ?? null;
-    return raw === null ? null : sessionFromSaved(JSON.parse(raw) as SavedGame);
+    if (raw === null) return null;
+    const saved = JSON.parse(raw) as SavedGame;
+    return { session: sessionFromSaved(saved), thinking: saved.thinking };
   } catch {
     return null;
   }
 };
 
-export const saveGame = (storage: Store | null, session: Session): void => {
+export const saveGame = (storage: Store | null, session: Session, thinking?: readonly number[]): void => {
   try {
-    storage?.setItem(KEY, JSON.stringify(toSaved(session)));
+    storage?.setItem(KEY, JSON.stringify(toSaved(session, thinking)));
   } catch {
     // 書けないときは保存しない。
   }

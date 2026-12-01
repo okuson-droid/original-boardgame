@@ -933,3 +933,305 @@ a {
   right: 8px;
   z-index: 6;
 }
+
+/* 吹き出し */
+.tip {
+  position: fixed;
+  z-index: 30;
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.82em;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.tip.above {
+  transform: translateY(-100%);
+}
+
+/* 拡大 */
+.hand-slot,
+.tenant-slot {
+  position: relative;
+}
+
+.tenant-slot .tenant {
+  padding-right: 52px;
+}
+
+.enlarge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.hand-card {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.contract-head {
+  position: relative;
+  padding-right: 48px;
+  min-height: 44px;
+}
+
+.magnifier {
+  position: fixed;
+  z-index: 8;
+  right: 16px;
+  top: 128px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  font-size: 1.15em;
+  line-height: 1.6;
+}
+
+.magnifier .badge {
+  width: 28px;
+  height: 28px;
+}
+
+.magnifier-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* 縦持ちは上端(札の上)、横持ちは右側(タブの上)に置き、盤面をふさがない */
+@media (max-width: 899px) and (min-height: 521px) {
+  .magnifier {
+    top: 8px;
+    right: 8px;
+    font-size: 0.95em;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .magnifier {
+    top: 8px;
+    right: 8px;
+    width: min(380px, 48vw);
+    font-size: 0.9em;
+    padding: 8px 12px;
+  }
+}
+
+/* 早見表と一覧 */
+.dialog-back {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog {
+  width: min(760px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.dialog-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.dialog-head .tabs {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.dialog-head .tab {
+  flex: none;
+  padding: 0 12px;
+}
+
+.dialog-filter {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.dialog-filter input,
+.dialog-filter select {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.dialog-body {
+  overflow-y: auto;
+  font-size: 0.9em;
+  padding-top: 6px;
+}
+
+.ref-rows > div {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ref-rows dt {
+  font-weight: 700;
+}
+
+.ref-rows dd {
+  margin: 0;
+}
+
+.legend-icons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.legend-icons span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.catalog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.catalog-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--bg);
+}
+
+.catalog-card .muted {
+  margin-left: auto;
+}
+
+.history {
+  margin: 0;
+  padding-left: 2em;
+}
+
+/* ログの絞り込みと札 */
+.log-filter {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.chip-button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 0.85em;
+}
+
+.chip-button.on {
+  border-color: var(--text);
+  font-weight: 700;
+}
+
+.timer {
+  background: #fff;
+  color: #222;
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.timer.late {
+  background: #ffd54a;
+}
+
+.top-tools {
+  position: relative;
+}
+
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.settings-menu label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.settings-menu input {
+  width: 20px;
+  height: 20px;
+}
+
+.settings-menu select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+@media (max-width: 599px) {
+  .dialog-head .tab {
+    padding: 0 6px;
+    font-size: 0.85em;
+  }
+}

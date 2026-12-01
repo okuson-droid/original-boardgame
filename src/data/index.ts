@@ -25,6 +25,7 @@ export {
   tenantsPerRoundFor,
 } from './config';
 export { canonicalJson, fnv1a64 } from './hash';
+export { SCREEN_CONSTANTS } from './screen';
 
 /** ゲームが使うデータ一式。 */
 export type GameData = {

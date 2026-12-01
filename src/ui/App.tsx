@@ -3,9 +3,9 @@ import { useState } from 'react';
 import './styles.css';
 import { GameView } from './GameView';
 import { Lobby } from './Lobby';
-import { createSession, type Session } from './session';
+import { createSession } from './session';
 import { loadSettings, parseHash, saveSettings, type Settings } from './settings';
-import { browserStorage, clearGame, loadGame, saveGame } from './storage';
+import { browserStorage, clearGame, loadGame, saveGame, type Loaded } from './storage';
 
 export const App = () => {
   const hash = parseHash(window.location.hash);
@@ -13,8 +13,8 @@ export const App = () => {
     const loaded = loadSettings(browserStorage());
     return hash.speed === undefined ? loaded : { ...loaded, speed: hash.speed };
   });
-  const [saved, setSaved] = useState<Session | null>(() => loadGame(browserStorage()));
-  const [playing, setPlaying] = useState<Session | null>(null);
+  const [saved, setSaved] = useState<Loaded | null>(() => loadGame(browserStorage()));
+  const [playing, setPlaying] = useState<Loaded | null>(null);
   const [gameKey, setGameKey] = useState(0);
 
   const changeSettings = (next: Settings) => {
@@ -26,7 +26,8 @@ export const App = () => {
     return (
       <GameView
         key={gameKey}
-        initial={playing}
+        initial={playing.session}
+        initialThinking={playing.thinking}
         settings={settings}
         onSettings={changeSettings}
         onExit={() => {
@@ -39,7 +40,7 @@ export const App = () => {
   return (
     <Lobby
       initialSeed={hash.seed ?? null}
-      canContinue={saved !== null && saved.states[saved.states.length - 1]?.phase !== 'over'}
+      canContinue={saved !== null && saved.session.states[saved.session.states.length - 1]?.phase !== 'over'}
       onContinue={() => {
         if (saved === null) return;
         setPlaying(saved);
@@ -49,7 +50,7 @@ export const App = () => {
         clearGame(browserStorage());
         const session = createSession(setup);
         saveGame(browserStorage(), session);
-        setPlaying(session);
+        setPlaying({ session, thinking: undefined });
         setGameKey((k) => k + 1);
       }}
     />

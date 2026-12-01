@@ -1,6 +1,7 @@
 // 対局の画面である。状態の変更は session.ts(src/game の関数の呼び出し)だけで行い、判定は src/game に任せる。
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { chooseMove, PROFILES } from '../ai/agent';
+import { SCREEN_CONSTANTS } from '../data';
 import {
   DEFAULT_DATA,
   PENDING_NAME,
@@ -11,16 +12,21 @@ import {
   explain,
   finalScores,
   labelOf,
+  overlay,
   tenantDef,
   viewFor,
   type GameState,
+  type PlayerView,
 } from '../game';
 import { Band, type BandButton } from './Band';
 import { BoardView } from './BoardView';
+import { advanceClock, startClock, thinkingTime, type Turn } from './clock';
 import { cautionFor } from './confirm';
 import { activeCells, cellLabel, gestureOf, liftables, optionAtCell, sameLift, type Lift } from './gestures';
-import { ContractsPanel, LogPanel, MyPanel, SafetyNet, TownPanel, type LogLine } from './Panels';
+import { Magnifier } from './Magnifier';
+import { ContractsPanel, LogPanel, MyPanel, SafetyNet, TownPanel, type Enlarged, type LogLine } from './Panels';
 import { Plaques } from './Plaques';
+import { ReferenceDialog } from './Reference';
 import {
   currentState,
   isHuman,
@@ -34,11 +40,15 @@ import {
   type Session,
 } from './session';
 import { aiDelay, type Settings } from './settings';
+import { playTurnSound, unlockAudio } from './sound';
 import { browserStorage, saveGame } from './storage';
+import { TipLayer } from './Tooltip';
 import { useMedia } from './useMedia';
 
 type Props = {
   readonly initial: Session;
+  /** 保存してあった思考時間の合計。 */
+  readonly initialThinking: readonly number[] | undefined;
   readonly settings: Settings;
   readonly onSettings: (s: Settings) => void;
   readonly onExit: () => void;
@@ -75,8 +85,8 @@ const logLines = (session: Session, viewer: number): LogLine[] => {
 };
 
 /** 区画の情報の文(公開情報と、画面の持ち主の重ね図から)。 */
-const cellInfo = (state: GameState, viewer: number, cell: number, seatName: (s: number) => string, lift: Lift | null): string => {
-  const view = viewFor(state, viewer);
+const cellInfo = (state: GameState, view: PlayerView, cell: number, seatName: (s: number) => string, lift: Lift | null): string => {
+  const viewer = view.viewer;
   const s = view.city[cell];
   const parts = [cellLabel(state, cell)];
   const terrain = { plain: '平地', river: '川', hill: '丘', monument: '史跡', station: '駅' }[view.board.terrain[cell] ?? 'plain'];
@@ -88,6 +98,17 @@ const cellInfo = (state: GameState, viewer: number, cell: number, seatName: (s: 
   } else if (s !== null && s !== undefined) {
     parts.push(`${seatName(s.owner)}の${s.kind === 'bridge' ? '橋' : '道'}`);
   }
+  if (view.self !== null) {
+    const self = view.self;
+    for (const e of overlay(state, viewer).filter((x) => x.cell === cell)) {
+      const index = self.plan.findIndex((p) => p.id === e.itemId);
+      const item = self.plan[index];
+      const draft = self.drafts.find((d) => d.id === e.itemId);
+      const what =
+        item?.kind === 'road' ? '道' : item?.kind === 'building' ? cardDef(DEFAULT_DATA, item.cardId).name : draft !== undefined ? `${cardDef(DEFAULT_DATA, draft.cardId).name}(設計中)` : '';
+      if (what !== '') parts.push(`自分の図面${index >= 0 ? `の${index + 1}番目` : ''}: ${what}${e.applied ? '' : '(重ね図で飛ばされます)'}`);
+    }
+  }
   if (lift?.type === 'card' && state.pending?.player === viewer) {
     const why = explain(state, viewer, { type: 'card', cardId: lift.id, cell });
     if (why !== null) parts.push(`${cardDef(DEFAULT_DATA, lift.id).name}は置けません: ${why}`);
@@ -95,7 +116,9 @@ const cellInfo = (state: GameState, viewer: number, cell: number, seatName: (s: 
   return parts.join('・');
 };
 
-export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
+const turnOf = (state: GameState): Turn => ({ seat: state.pending?.player ?? null, round: state.round, designing: state.phase === 'design' });
+
+export const GameView = ({ initial, initialThinking, settings, onSettings, onExit }: Props) => {
   const [session, setSession] = useState(initial);
   const state = currentState(session);
   const { setup } = session;
@@ -106,6 +129,12 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
   const [confirm, setConfirm] = useState<{ option: string; messages: readonly string[] } | null>(null);
   const [tab, setTab] = useState<Tab>('me');
   const [showResult, setShowResult] = useState(true);
+  const [enlarged, setEnlarged] = useState<Enlarged | null>(null);
+  const [reference, setReference] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // 思考時間は画面だけの値である(局面には入れない)。時計は表示のためだけに読む。
+  const [clock, setClock] = useState(() => startClock(setup.players, turnOf(state), Date.now(), initialThinking));
+  const [now, setNow] = useState(() => Date.now());
   const touch = useMedia('(pointer: coarse)');
   const tabbed = useMedia('(max-width: 899px), (max-height: 520px)');
 
@@ -116,7 +145,36 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
     if (!curtain && target !== viewer) setViewer(target);
   }, [curtain, target, viewer]);
 
-  useEffect(() => saveGame(browserStorage(), session), [session]);
+  const turnKey = `${state.pending?.player ?? -1}:${state.round}:${state.phase}`;
+  useEffect(() => {
+    setClock((c) => advanceClock(c, turnOf(state), Date.now()));
+    // 選ぶ人・ラウンド・フェイズが変わったときだけ進める。
+  }, [turnKey]);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const at = Date.now();
+    saveGame(browserStorage(), session, clock.totals.map((_, seat) => thinkingTime(clock, seat, at)));
+  }, [session, clock]);
+
+  // 手番の音。画面を開いた直後は鳴らさない。人の席の番は目立つ音、それ以外は小さく1音。
+  const soundSeat = state.pending?.player ?? -1;
+  const firstSound = useRef(true);
+  useEffect(() => {
+    if (firstSound.current) {
+      firstSound.current = false;
+      return;
+    }
+    if (!settings.sound || settings.speed === 'none' || soundSeat < 0) return;
+    playTurnSound(isHuman(setup, soundSeat));
+  }, [soundSeat, settings.sound, settings.speed, setup]);
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlockAudio);
+    return () => document.removeEventListener('pointerdown', unlockAudio);
+  }, []);
 
   const pending = state.pending;
   const myTurn = !curtain && pending !== null && pending.player === viewer && isHuman(setup, viewer);
@@ -280,12 +338,18 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
   ];
 
   const info = hover ?? selected;
-  const common = { state, view, data: DEFAULT_DATA, setup, options, lift, liftable, onLift, onChoose: choose };
+  const tips = useMemo(() => {
+    const m = new Map<number, string>();
+    for (let cell = 0; cell < view.board.size * view.board.size; cell += 1) m.set(cell, cellInfo(state, view, cell, seatName, lift));
+    return m;
+    // view は state・viewer・curtain から決まる。
+  }, [state, viewer, curtain, seatName, lift]);
+  const common = { state, view, data: DEFAULT_DATA, setup, options, lift, liftable, onLift, onChoose: choose, onEnlarge: setEnlarged };
   const panels: Record<Tab, ReactNode> = {
     me: <MyPanel {...common} />,
     town: <TownPanel {...common} />,
     contracts: <ContractsPanel {...common} />,
-    log: <LogPanel lines={lines} />,
+    log: <LogPanel lines={lines} setup={setup} />,
   };
   const tabMark: Record<Tab, boolean> = {
     me: options.some((o) => {
@@ -308,30 +372,42 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
           </strong>
           <span>{PHASE_NAME[state.phase]}</span>
           <span className="top-tools">
-            <label data-ui="auto-exec">
-              <input
-                type="checkbox"
-                checked={settings.autoExec}
-                onChange={(e) => onSettings({ ...settings, autoExec: e.target.checked })}
-              />
-              実行の場面は自動で実行
-            </label>
-            <select
-              data-ui="speed"
-              value={settings.speed}
-              onChange={(e) => onSettings({ ...settings, speed: e.target.value as Settings['speed'] })}
-              aria-label="AI と演出の速さ"
-            >
-              <option value="normal">速さ: 標準</option>
-              <option value="fast">速さ: 速い</option>
-              <option value="none">速さ: なし</option>
-            </select>
+            <button type="button" className="small" data-ui="reference" onClick={() => setReference(true)}>
+              早見表・一覧
+            </button>
+            <button type="button" className="small" data-ui="settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
+              設定
+            </button>
             <button type="button" className="small" data-ui="exit" onClick={onExit}>
               ロビーへ
             </button>
+            {settingsOpen && (
+              <span className="settings-menu">
+                <label data-ui="sound">
+                  <input type="checkbox" checked={settings.sound} onChange={(e) => onSettings({ ...settings, sound: e.target.checked })} />
+                  手番の音
+                </label>
+                <label data-ui="auto-exec">
+                  <input type="checkbox" checked={settings.autoExec} onChange={(e) => onSettings({ ...settings, autoExec: e.target.checked })} />
+                  実行の場面は自動で実行する(撤回を選ばない)
+                </label>
+                <label>
+                  速さ{' '}
+                  <select
+                    data-ui="speed"
+                    value={settings.speed}
+                    onChange={(e) => onSettings({ ...settings, speed: e.target.value as Settings['speed'] })}
+                  >
+                    <option value="normal">標準</option>
+                    <option value="fast">速い</option>
+                    <option value="none">なし(動きを出さない)</option>
+                  </select>
+                </label>
+              </span>
+            )}
           </span>
         </div>
-        <Plaques state={state} view={view} setup={setup} />
+        <Plaques state={state} view={view} setup={setup} clock={clock} now={now} limitMs={SCREEN_CONSTANTS.designTimeLimitSeconds * 1000} />
       </header>
 
       <main className="main">
@@ -342,11 +418,12 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
             data={DEFAULT_DATA}
             active={active}
             targets={targets}
+            tips={tips}
             selected={selected}
             onCell={onCell}
             onHover={setHover}
           />
-          <div className="cell-info">{info === null ? '区画に触れると、ここに説明が出ます。' : cellInfo(state, curtain ? -1 : viewer, info, seatName, lift)}</div>
+          <div className="cell-info">{info === null ? '区画に触れると、ここに説明が出ます。' : cellInfo(state, view, info, seatName, lift)}</div>
         </section>
         <section className="side">
           <SafetyNet state={state} options={options} onChoose={choose} />
@@ -384,6 +461,26 @@ export const GameView = ({ initial, settings, onSettings, onExit }: Props) => {
           )}
         </section>
       </main>
+
+      {enlarged !== null && !curtain && (
+        <Magnifier
+          state={state}
+          view={view}
+          data={DEFAULT_DATA}
+          setup={setup}
+          target={enlarged}
+          options={options}
+          lift={lift}
+          liftable={liftable}
+          onLift={onLift}
+          onChoose={choose}
+          onClose={() => setEnlarged(null)}
+        />
+      )}
+
+      {reference && <ReferenceDialog data={DEFAULT_DATA} state={state} seatName={seatName} onClose={() => setReference(false)} />}
+
+      <TipLayer />
 
       <Band who={who} whoClass={pending === null ? '' : `seat-bg-${pending.player}`} text={text} slots={slots} history={history} />
 

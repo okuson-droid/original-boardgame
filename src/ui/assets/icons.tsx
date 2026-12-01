@@ -66,3 +66,11 @@ export const TerrainMark = ({ terrain }: { readonly terrain: string }) => {
       return null;
   }
 };
+
+/** 拡大の図案(虫めがね)。 */
+export const ZoomIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+    <circle cx="10" cy="10" r="6" />
+    <path d="M14.5 14.5 L20 20 M10 7 V13 M7 10 H13" />
+  </svg>
+);

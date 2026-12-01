@@ -16,6 +16,8 @@ type Props = {
   readonly active: ReadonlySet<number>;
   /** 区画ごとの、押したときの手(data-target に載せる)。 */
   readonly targets: ReadonlyMap<number, string>;
+  /** 区画ごとの吹き出しの文。 */
+  readonly tips: ReadonlyMap<number, string>;
   readonly selected: number | null;
   readonly onCell: (cell: number) => void;
   readonly onHover: (cell: number | null) => void;
@@ -25,7 +27,7 @@ type Zoom = { readonly scale: number; readonly cx: number; readonly cy: number }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-export const BoardView = ({ state, view, data, active, targets, selected, onCell, onHover }: Props) => {
+export const BoardView = ({ state, view, data, active, targets, tips, selected, onCell, onHover }: Props) => {
   const { size, terrain } = view.board;
   const full = size * CELL + MARGIN;
   const [zoom, setZoom] = useState<Zoom>({ scale: 1, cx: (size * CELL) / 2, cy: (size * CELL) / 2 });
@@ -181,6 +183,7 @@ export const BoardView = ({ state, view, data, active, targets, selected, onCell
         className={`cell ${active.has(cell) ? 'active' : ''} ${selected === cell ? 'selected' : ''}`}
         data-target={target}
         data-cell={cellName(cell, size)}
+        data-tip={tips.get(cell)}
         role="button"
         aria-label={cellName(cell, size)}
         onClick={() => {

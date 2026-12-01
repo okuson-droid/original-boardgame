@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import type { PlayerCount } from '../data';
 import { DEFAULT_DATA } from '../game';
+import { ReferenceDialog } from './Reference';
+import { TipLayer } from './Tooltip';
 import type { GameSetup, SeatConfig } from './session';
 
 const RULES_URL = 'https://github.com/okuson-droid/original-boardgame/blob/main/rules.md';
@@ -42,6 +44,7 @@ export const Lobby = ({ initialSeed, canContinue, onContinue, onStart }: Props) 
   const [players, setPlayers] = useState<PlayerCount>(3);
   const [seats, setSeats] = useState<SeatConfig[]>(defaultSeats);
   const [seedText, setSeedText] = useState(initialSeed === null ? '' : String(initialSeed));
+  const [reference, setReference] = useState(false);
   const used = seats.slice(0, players);
   const humans = used.filter((s) => s.kind === 'human').length;
 
@@ -61,6 +64,11 @@ export const Lobby = ({ initialSeed, canContinue, onContinue, onStart }: Props) 
           rules.md
         </a>{' '}
         にあります。
+      </p>
+      <p>
+        <button type="button" className="small" data-ui="reference" onClick={() => setReference(true)}>
+          早見表・カードの一覧
+        </button>
       </p>
       {canContinue && (
         <button type="button" className="primary" data-ui="continue" onClick={onContinue}>
@@ -126,6 +134,8 @@ export const Lobby = ({ initialSeed, canContinue, onContinue, onStart }: Props) 
       >
         対局を始める
       </button>
+      {reference && <ReferenceDialog data={DEFAULT_DATA} state={null} seatName={(s) => `席${s}`} onClose={() => setReference(false)} />}
+      <TipLayer />
       <p className="muted">対局はこのブラウザに自動で保存され、再読み込みしても続きから遊べます。AI はシミュレーション用の打ち手で、あまり強くありません。</p>
     </div>
   );
