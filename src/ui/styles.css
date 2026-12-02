@@ -23,7 +23,12 @@
   --plan-bg: rgb(255 255 255 / 0.55);
   --band-h: 76px;
   --top-h: 116px;
-  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --on-accent: #fff;
+  --font-body: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 700;
+  --heading-spacing: normal;
+  font-family: var(--font-body);
   color: var(--text);
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
@@ -92,7 +97,7 @@ a {
 
 .primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   border-radius: 8px;
   padding: 10px 18px;
@@ -805,7 +810,7 @@ a {
 .band-slot.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -1382,4 +1387,127 @@ a {
 
 .result-buttons {
   flex-wrap: wrap;
+}
+
+/* 見出しの書体(styleguide.md 3章) */
+h1,
+h2,
+h3,
+.plaque-name,
+.band-who {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-spacing);
+}
+
+/*
+ * 様式の案(styleguide.md 1〜3章)。URL の #style=a・b・c で切り替える。配色と書体だけを変え、大きさと配置は変えない。
+ * 確定したら、採った案を既定にして、ほかの案を消す。
+ */
+:root[data-style='a'] {
+  --bg: #f3efe4;
+  --panel: #fbf9f2;
+  --text: #1e2a38;
+  --muted: #5f6b76;
+  --line: #cfc7b3;
+  --accent: #2b5d8c;
+  --on-accent: #fff;
+  --active: #e3a21a;
+  --plain: #e8e1cc;
+  --river: #a9cbe0;
+  --river-mark: #4f86ad;
+  --hill: #d8c69c;
+  --hill-mark: #9a7f4a;
+  --monument: #cdbfd9;
+  --monument-mark: #6a4f87;
+  --station: #2e3440;
+  --station-mark: #f2f2f2;
+  --seat0: #1b4a7f;
+  --seat1: #b0411f;
+  --seat2: #1d6342;
+  --seat3: #8d60bb;
+  --font-body: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --font-heading: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  --heading-weight: 600;
+}
+
+:root[data-style='b'] {
+  --bg: #fffdf8;
+  --panel: #fff;
+  --text: #1f1f1f;
+  --muted: #5c5c5c;
+  --line: #e2ddd0;
+  --accent: #e0561b;
+  --on-accent: #fff;
+  --active: #f2b705;
+  --plain: #f4ecd6;
+  --river: #7ec4ea;
+  --river-mark: #2c8bc0;
+  --hill: #f2cf8a;
+  --hill-mark: #c08a2e;
+  --monument: #f4b6c2;
+  --monument-mark: #b2475f;
+  --station: #2b2b2b;
+  --station-mark: #fff;
+  --seat0: #034b82;
+  --seat1: #b14109;
+  --seat2: #056444;
+  --seat3: #9354db;
+  --font-body: 'Hiragino Maru Gothic ProN', 'M PLUS Rounded 1c', 'Hiragino Sans', system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 800;
+}
+
+/* C は常に暗い配色。A・B は端末の設定が暗いとき、地と盤面を C の値にする(席の色はそのまま)。 */
+:root[data-style='c'] {
+  --seat0: #2b5893;
+  --seat1: #c74d2f;
+  --seat2: #28734e;
+  --seat3: #603388;
+  --accent: #d9a441;
+  --on-accent: #1a1a1a;
+  --active: #f5c451;
+  --station-mark: #f5c451;
+  --font-body: 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 700;
+  --heading-spacing: 0.04em;
+}
+
+:root[data-style='c'] {
+  --bg: #14161b;
+  --panel: #1e222a;
+  --text: #e9e6df;
+  --muted: #a7a39a;
+  --line: #363b45;
+  --plain: #2a2f38;
+  --river: #1d4a68;
+  --river-mark: #5fa2cf;
+  --hill: #4a4130;
+  --hill-mark: #a9915e;
+  --monument: #3d3350;
+  --monument-mark: #b9a2d8;
+  --station: #0a0b0e;
+  --plan-bg: rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-style='a'],
+  :root[data-style='b'] {
+    --bg: #14161b;
+    --panel: #1e222a;
+    --text: #e9e6df;
+    --muted: #a7a39a;
+    --line: #363b45;
+    --plain: #2a2f38;
+    --river: #1d4a68;
+    --river-mark: #5fa2cf;
+    --hill: #4a4130;
+    --hill-mark: #a9915e;
+    --monument: #3d3350;
+    --monument-mark: #b9a2d8;
+    --station: #0a0b0e;
+    --plan-bg: rgb(0 0 0 / 0.35);
+  }
 }

@@ -43,7 +43,10 @@ export const saveSettings = (storage: Writer | null, settings: Settings): void =
   }
 };
 
-export type HashOptions = { readonly seed?: number; readonly speed?: Speed };
+/** 様式の案(styleguide.md)。確定までの比較用。 */
+export type StyleOption = 'a' | 'b' | 'c';
+
+export type HashOptions = { readonly seed?: number; readonly speed?: Speed; readonly style?: StyleOption };
 
 /** URL の # 以降(例 `#seed=12&speed=none`)を読む。 */
 export const parseHash = (hash: string): HashOptions => {
@@ -51,7 +54,12 @@ export const parseHash = (hash: string): HashOptions => {
   const seedText = params.get('seed');
   const speed = params.get('speed');
   const seed = seedText !== null && /^\d+$/.test(seedText) ? Number(seedText) : undefined;
-  return { ...(seed === undefined ? {} : { seed }), ...(isSpeed(speed) ? { speed } : {}) };
+  const style = params.get('style');
+  return {
+    ...(seed === undefined ? {} : { seed }),
+    ...(isSpeed(speed) ? { speed } : {}),
+    ...(style === 'a' || style === 'b' || style === 'c' ? { style } : {}),
+  };
 };
 
 /** AI の1手を待つ時間(ミリ秒)。 */
