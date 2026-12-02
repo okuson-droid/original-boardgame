@@ -1,4 +1,4 @@
-// 受け入れ検査: 記録の読み込みと再生。版の違う記録(試遊 pt8)と、いまのデータの記録の両方を、3つのレイアウトで確かめる。
+// 受け入れ検査: 記録の読み込みと再生。版の違う記録(試遊 pt7。v0.6 のデータ)と、いまのデータの記録の両方を、3つのレイアウトで確かめる。
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { chooseMove, PROFILES } from '../src/ai/agent';
@@ -73,11 +73,11 @@ test('いまのデータの記録を再生し、この局面から遊べる', as
   expect(errors).toEqual([]);
 });
 
-test('版の違う記録(試遊 pt8)は警告し、再生できるところまで再生する', async ({ page }) => {
+test('版の違う記録(試遊 pt7。v0.6 のデータ)は警告し、再生できるところまで再生する', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  const text = readFileSync(new URL('../docs/playtest/records/pt8.json', import.meta.url), 'utf8');
-  await load(page, 'pt8.json', text);
+  const text = readFileSync(new URL('../docs/playtest/records/pt7.json', import.meta.url), 'utf8');
+  await load(page, 'pt7.json', text);
   await expect(page.locator('.replay-warning')).toContainText('違う版のデータ');
   const total = (JSON.parse(text) as ReplayRecord).moves.length;
   expect(await moveCount(page)).toBeLessThanOrEqual(total);

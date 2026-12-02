@@ -70,6 +70,13 @@ test('参照の機能', async ({ page }, info) => {
   await expect(page.locator('.log-line.log-seat-1')).toHaveCount(0);
   await page.locator('[data-ui="log-all"]').click();
 
+  // 設定の小窓の項目が見える(横持ちでも隠れない)。
+  await page.locator('[data-ui="settings"]').click();
+  await expect(page.locator('[data-ui="sound"]')).toBeVisible();
+  await expect(page.locator('[data-ui="speed"]')).toBeVisible();
+  await expect(page.locator('[data-ui="export"]')).toBeVisible();
+  await page.locator('[data-ui="settings"]').click();
+
   // 対局中の一覧には建った順がある。
   await page.locator('[data-ui="reference"]').click();
   await page.locator('[data-ui="ref-history"]').click();

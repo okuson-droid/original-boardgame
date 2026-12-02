@@ -5,7 +5,7 @@ const PORT = 4173;
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 600_000,
+  timeout: 180_000,
   fullyParallel: true,
   reporter: [['list']],
   use: {

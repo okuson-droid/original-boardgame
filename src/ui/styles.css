@@ -324,9 +324,8 @@ a {
     gap: 4px;
   }
 
-  .tabbed .top-line > strong,
-  .tabbed .top-line > span:not(.top-tools),
-  .tabbed .top-tools label {
+  .tabbed:not(.replay) .top-line > strong,
+  .tabbed:not(.replay) .top-line > span:not(.top-tools) {
     display: none;
   }
 
@@ -337,12 +336,38 @@ a {
   }
 
   .tabbed .plaque {
+    flex: 1 0 auto;
+    min-width: 4.6em;
     padding: 1px 6px;
     font-size: 0.72em;
   }
 
+  .tabbed.replay .top-line > strong,
+  .tabbed.replay .top-line > span.num {
+    display: none;
+  }
+
+  .tabbed .top .plaques {
+    min-width: auto;
+  }
+
   .tabbed .plaque-stats .wide {
     display: none;
+  }
+
+  .tabbed .plaque-stats {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+    gap: 4px;
+  }
+
+  .tabbed .plaque-head .tag {
+    display: none;
+  }
+
+  .tabbed .plaque.turn {
+    box-shadow: 0 0 0 3px var(--active);
   }
 
   .tabbed .main {
