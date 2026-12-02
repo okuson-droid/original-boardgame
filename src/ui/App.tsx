@@ -3,6 +3,7 @@ import { useState } from 'react';
 import './styles.css';
 import { DEFAULT_DATA, createRecord, type ReplayRecord } from '../game';
 import { GameView } from './GameView';
+import { IconGallery } from './IconGallery';
 import { Lobby, seatsWithHuman } from './Lobby';
 import { buildIndex, type ReplayIndex } from './replay';
 import { ReplayView } from './ReplayView';
@@ -40,6 +41,8 @@ export const App = () => {
     setPlaying(null);
     setReplaying({ index: buildIndex(record, DEFAULT_DATA), setup });
   };
+
+  if (hash.icons === true) return <IconGallery />;
 
   if (replaying !== null) {
     return (

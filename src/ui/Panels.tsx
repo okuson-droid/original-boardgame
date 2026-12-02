@@ -20,7 +20,7 @@ import {
   type GameState,
   type PlayerView,
 } from '../game';
-import { CategoryBadge, ZoomIcon } from './assets/icons';
+import { CategoryBadge, Icon, SeatMark, ZoomIcon } from './assets/icons';
 import { gestureOf, liftKey, sameLift, type Lift } from './gestures';
 import type { GameSetup } from './session';
 
@@ -48,22 +48,63 @@ const EnlargeButton = ({ onClick, name }: { readonly onClick: () => void; readon
 
 const nameOf = (setup: GameSetup, seat: number) => setup.seats[seat]?.name ?? `席${seat}`;
 
+/** 支払い(四角の枠と硬貨)・獲得(丸の塗り)・得点(星)・行動数(ひし形)の記法(styleguide.md 4章)。 */
+export const Cost = ({ value, title }: { readonly value: number; readonly title: string }) => (
+  <span className="gram cost num" data-tip={title} aria-label={title}>
+    <Icon name="money" size={14} />
+    {value}
+  </span>
+);
+
+export const Points = ({ value, title }: { readonly value: number; readonly title: string }) => (
+  <span className="gram points num" data-tip={title} aria-label={title}>
+    <Icon name="points" size={14} />
+    {value}
+  </span>
+);
+
+export const Rent = ({ value }: { readonly value: number }) => (
+  <span className="gram rent num" data-tip={`家賃 ${value}(毎ラウンドの収入)`} aria-label={`家賃 ${value}`}>
+    <Icon name="income" size={14} />
+    <Icon name="money" size={14} />
+    {value}
+  </span>
+);
+
+export const Actions = ({ count, done = 0 }: { readonly count: number; readonly done?: number }) => (
+  <span className="gram actions" data-tip={`行動数 ${count}(描くのに要る行動力)`} aria-label={`行動数 ${count}`}>
+    {Array.from({ length: count }, (_, i) => (
+      <Icon key={i} name="action" size={12} className={i < done ? 'filled' : ''} />
+    ))}
+  </span>
+);
+
 export const CardFace = ({ data, cardId }: { readonly data: GameData; readonly cardId: string }) => {
   const def = cardDef(data, cardId);
-  const capacity = def.capacity === null ? 'なし' : `${TENANT_TYPE_NAME[def.capacity.tenantType]}${def.capacity.count}`;
   return (
     <>
       <div className="card-title">
         <CategoryBadge category={def.category} title={CATEGORY_NAME[def.category]} />
         <span>{def.name}</span>
       </div>
-      <div className="card-stats num">
-        費用{def.cost}・行動{def.actions}・得点{def.points}
+      <div className="card-grammar">
+        <Cost value={def.cost} title={`費用 ${def.cost}(着工のときに払う)`} />
+        <Actions count={def.actions} />
+        <Points value={def.points} title={`得点 ${def.points}`} />
+        {def.capacity !== null && (
+          <span className="gram capacity" data-tip={`受け入れ: ${TENANT_TYPE_NAME[def.capacity.tenantType]}${def.capacity.count}人`} aria-label={`受け入れ ${TENANT_TYPE_NAME[def.capacity.tenantType]}${def.capacity.count}`}>
+            {Array.from({ length: def.capacity.count }, (_, i) => (
+              <Icon key={i} name={`tenant-${def.capacity?.tenantType ?? 'resident'}`} size={14} />
+            ))}
+          </span>
+        )}
+        {def.traits.map((t) => (
+          <span key={t} className="gram trait" data-tip={`特性: ${TRAIT_NAME[t]}`} aria-label={`特性 ${TRAIT_NAME[t]}`}>
+            <Icon name={`trait-${t}`} size={14} />
+          </span>
+        ))}
       </div>
-      <div className="card-text">
-        受入 {capacity}・特性 {def.traits.length === 0 ? 'なし' : def.traits.map((t) => TRAIT_NAME[t]).join('・')}
-      </div>
-      <div className="card-text">立地: {def.placement.text}</div>
+      <div className="card-text">[立地] {def.placement.text}</div>
     </>
   );
 };
@@ -191,7 +232,7 @@ export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift, on
                 data-tip={tenantSummary(def)}
                 onClick={() => can && onLift(l)}
               >
-                <strong>{def.name}</strong> {TENANT_TYPE_NAME[def.tenantType]}・家賃{def.rent}・好み: {def.preference.text}
+                <Icon name={`tenant-${def.tenantType}`} size={16} title={TENANT_TYPE_NAME[def.tenantType]} /> <strong>{def.name}</strong> <Rent value={def.rent} /> [好み] {def.preference.text}
                 {fits.length > 0 && <span className="good">(迎えられる区画: {fits.map((c) => cellName(c, size)).join(' ')})</span>}
                 {i < leaving && <span className="muted">(次の収入フェイズで去る見込み)</span>}
               </button>
@@ -206,7 +247,7 @@ export const TownPanel = ({ state, view, data, setup, lift, liftable, onLift, on
           const def = tenantDef(data, id);
           return (
             <li key={id} className="tenant static" data-tip={tenantSummary(def)}>
-              <strong>{def.name}</strong> {TENANT_TYPE_NAME[def.tenantType]}・家賃{def.rent}・好み: {def.preference.text}
+              <Icon name={`tenant-${def.tenantType}`} size={16} title={TENANT_TYPE_NAME[def.tenantType]} /> <strong>{def.name}</strong> <Rent value={def.rent} /> [好み] {def.preference.text}
             </li>
           );
         })}
@@ -275,13 +316,14 @@ export const LogPanel = ({ lines, setup }: { readonly lines: readonly LogLine[];
         </button>
         {setup.seats.map((seat, i) => (
           <button key={i} type="button" data-ui={`log-seat-${i}`} className={`chip-button seat-bg-${i} ${only === i ? 'on' : ''}`} onClick={() => setOnly(only === i ? null : i)}>
-            {seat.name}
+            <SeatMark seat={i} size={12} /> {seat.name}
           </button>
         ))}
       </div>
       <div className="log">
         {shown.map((l) => (
           <div key={l.key} className={`log-line ${l.heading ? 'log-heading' : ''} ${l.seat === null ? '' : `log-seat-${l.seat}`}`}>
+            {l.seat !== null && <SeatMark seat={l.seat} size={10} />}
             {l.text}
           </div>
         ))}

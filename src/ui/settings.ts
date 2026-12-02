@@ -43,10 +43,8 @@ export const saveSettings = (storage: Writer | null, settings: Settings): void =
   }
 };
 
-/** 様式の案(styleguide.md)。確定までの比較用。 */
-export type StyleOption = 'a' | 'b' | 'c';
-
-export type HashOptions = { readonly seed?: number; readonly speed?: Speed; readonly style?: StyleOption };
+/** icons はアイコンの見本のページを開く(styleguide.md 6章)。 */
+export type HashOptions = { readonly seed?: number; readonly speed?: Speed; readonly icons?: true };
 
 /** URL の # 以降(例 `#seed=12&speed=none`)を読む。 */
 export const parseHash = (hash: string): HashOptions => {
@@ -54,11 +52,10 @@ export const parseHash = (hash: string): HashOptions => {
   const seedText = params.get('seed');
   const speed = params.get('speed');
   const seed = seedText !== null && /^\d+$/.test(seedText) ? Number(seedText) : undefined;
-  const style = params.get('style');
   return {
     ...(seed === undefined ? {} : { seed }),
     ...(isSpeed(speed) ? { speed } : {}),
-    ...(style === 'a' || style === 'b' || style === 'c' ? { style } : {}),
+    ...(params.has('icons') ? { icons: true as const } : {}),
   };
 };
 

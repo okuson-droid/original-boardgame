@@ -1,6 +1,7 @@
 // プレイヤーの札(上部)である。公開情報(viewFor の players)と、いま終わった場合の得点(公開情報から計算できる)、
 // 思考時間と、設計フェイズの制限時間の残り(表示だけ。ui_design.md Q2)を出す。
 import { scoreNow, type GameState, type PlayerView } from '../game';
+import { SeatMark } from './assets/icons';
 import { designRemaining, formatDuration, thinkingTime, type Clock } from './clock';
 import type { GameSetup } from './session';
 
@@ -30,6 +31,7 @@ export const Plaques = ({ state, view, setup, clock, now = 0, limitMs = 0 }: Pro
             <span className="plaque-order" data-tip={`受付順 ${i + 1}番目`}>
               {i + 1}
             </span>
+            <SeatMark seat={seat} size={12} />
             <span className="plaque-name">{config?.name ?? `席${seat}`}</span>
             {turn && <span className="tag">手番</span>}
             {p.declared === true && <span className="tag">着工</span>}

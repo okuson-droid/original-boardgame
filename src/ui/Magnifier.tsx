@@ -3,7 +3,8 @@
 import type { GameData } from '../data';
 import { TENANT_TYPE_NAME, contractDef, contractStatus, labelOf, tenantDef, type GameState, type PlayerView } from '../game';
 import { liftKey, sameLift, type Lift } from './gestures';
-import { CardFace, type Enlarged } from './Panels';
+import { Icon } from './assets/icons';
+import { CardFace, Rent, type Enlarged } from './Panels';
 import type { GameSetup } from './session';
 
 type Props = {
@@ -41,10 +42,10 @@ export const Magnifier = ({ state, view, data, setup, target, options, lift, lif
     body = (
       <>
         <div className="card-title">{def.name}</div>
-        <div className="card-stats num">
-          {TENANT_TYPE_NAME[def.tenantType]}・家賃{def.rent}
+        <div className="card-grammar">
+          <Icon name={`tenant-${def.tenantType}`} size={18} title={TENANT_TYPE_NAME[def.tenantType]} /> {TENANT_TYPE_NAME[def.tenantType]} <Rent value={def.rent} />
         </div>
-        <div className="card-text">好み: {def.preference.text}</div>
+        <div className="card-text">[好み] {def.preference.text}</div>
         {view.preview.includes(target.id) && <div className="muted">予告です。次の収入フェイズで募集に入ります。</div>}
       </>
     );

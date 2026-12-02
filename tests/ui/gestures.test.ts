@@ -94,8 +94,6 @@ describe('設定', () => {
 
   it('URL でシードと演出の速度を指定できる', () => {
     expect(parseHash('#seed=123&speed=none')).toEqual({ seed: 123, speed: 'none' });
-    expect(parseHash('#style=b')).toEqual({ style: 'b' });
-    expect(parseHash('#style=z')).toEqual({});
     expect(parseHash('#seed=abc&speed=warp')).toEqual({});
     expect(parseHash('')).toEqual({});
   });

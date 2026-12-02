@@ -1,25 +1,64 @@
-// 盤面と札の図案である。共通の規格: viewBox 0 0 24 24、線の幅 2、色は呼び出し側が currentColor で与える。
-// styleguide.md がまだないので仮の様式である(decisions.md I-033)。図案の識別子は用語(src/data の系統のキー)に合わせる。
+// 盤面と札の図案である。図案は src/ui/assets/icons/*.svg(styleguide.md 6章)。共通の規格: viewBox 0 0 24 24、線の幅 2、
+// 色は呼び出し側が currentColor で与える。地形の模様だけは区画の座標(0 0 100 100)でここに描く。
 import type { Category } from '../../data';
 
-type IconProps = { readonly x?: number; readonly y?: number; readonly size?: number; readonly color?: string };
+/** 図案の一覧。src/ui/assets/icons/*.svg を読み、path の d を取り出す(styleguide.md 6章)。 */
+const FILES = import.meta.glob('./icons/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-const PATHS: Readonly<Record<Category, string>> = {
-  // 住宅: 切妻の家。
-  house: 'M3 11 L12 3 L21 11 M5 9.5 V21 H19 V9.5 M10 21 V15 H14 V21',
-  // 店: 日よけのある店先。
-  shop: 'M3 9 L5 4 H19 L21 9 Z M3 9 Q5.25 12 7.5 9 Q9.75 12 12 9 Q14.25 12 16.5 9 Q18.75 12 21 9 M5 11 V21 H19 V11 M9 21 V15 H15 V21',
-  // 工場: のこぎり屋根と煙突。
-  factory: 'M3 21 V11 L8 14 V11 L13 14 V11 L18 14 V4 H21 V21 Z M7 18 H9 M12 18 H14',
-  // 公共: 木(公園・広場など)。
-  public: 'M12 3 C7 3 5 7 6 10 C3 11 4 16 8 16 H16 C20 16 21 11 18 10 C19 7 17 3 12 3 Z M12 16 V21 M9 21 H15',
+type IconDef = { readonly paths: readonly string[]; readonly fill: boolean };
+
+export const ICONS: Readonly<Record<string, IconDef>> = Object.fromEntries(
+  Object.entries(FILES).map(([file, text]) => {
+    const name = file.replace(/^.*\/(.+)\.svg$/, '$1');
+    const paths = [...text.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1] ?? '');
+    return [name, { paths, fill: /data-fill="true"/.test(text) }];
+  }),
+);
+
+export type IconName = string;
+
+const iconDef = (name: IconName): IconDef => ICONS[name] ?? { paths: [], fill: false };
+
+type GroupProps = { readonly name: IconName; readonly x?: number; readonly y?: number; readonly size?: number; readonly color?: string };
+
+/** 図案を SVG の中に置く(盤面など)。 */
+export const IconGroup = ({ name, x = 0, y = 0, size = 24, color = 'currentColor' }: GroupProps) => {
+  const def = iconDef(name);
+  return (
+    <g
+      transform={`translate(${x} ${y}) scale(${size / 24})`}
+      fill={def.fill ? color : 'none'}
+      stroke={color}
+      strokeWidth={def.fill ? 0 : 2}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {def.paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </g>
+  );
 };
 
+/** 図案を文中に置く。title を渡すと読み上げの名前になる。 */
+export const Icon = ({ name, size = 18, title, className }: { readonly name: IconName; readonly size?: number; readonly title?: string; readonly className?: string }) => (
+  <svg
+    className={`icon ${className ?? ''}`}
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    role={title === undefined ? undefined : 'img'}
+    aria-hidden={title === undefined ? true : undefined}
+    aria-label={title}
+  >
+    {title !== undefined && <title>{title}</title>}
+    <IconGroup name={name} />
+  </svg>
+);
+
 /** 系統の図案を、SVG の中に置く。 */
-export const CategoryIcon = ({ category, x = 0, y = 0, size = 24, color = 'currentColor' }: IconProps & { readonly category: Category }) => (
-  <g transform={`translate(${x} ${y}) scale(${size / 24})`} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-    <path d={PATHS[category]} />
-  </g>
+export const CategoryIcon = ({ category, x = 0, y = 0, size = 24, color = 'currentColor' }: Omit<GroupProps, 'name'> & { readonly category: Category }) => (
+  <IconGroup name={`category-${category}`} x={x} y={y} size={size} color={color} />
 );
 
 /** 系統の図案を、文中の小さな図として置く。 */
@@ -28,6 +67,11 @@ export const CategoryBadge = ({ category, title }: { readonly category: Category
     <title>{title}</title>
     <CategoryIcon category={category} />
   </svg>
+);
+
+/** 席の印(styleguide.md 2.1)。色だけに頼らずに席を見分ける。 */
+export const SeatMark = ({ seat, size = 12 }: { readonly seat: number; readonly size?: number }) => (
+  <Icon name={`seat-${seat}`} size={size} className="seat-mark" />
 );
 
 /** 地形の模様(区画の大きさ 100 の座標で描く)。 */
@@ -68,9 +112,4 @@ export const TerrainMark = ({ terrain }: { readonly terrain: string }) => {
 };
 
 /** 拡大の図案(虫めがね)。 */
-export const ZoomIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-    <circle cx="10" cy="10" r="6" />
-    <path d="M14.5 14.5 L20 20 M10 7 V13 M7 10 H13" />
-  </svg>
-);
+export const ZoomIcon = () => <Icon name="zoom" size={18} />;

@@ -9,6 +9,7 @@
 - `decisions.md` — 設計判断の記録と現在の段階。
 - `docs/instructions/` — 段階ごとの指示書。作業はこの指示書の範囲だけを行う。
 - `ui_design.md` — 画面の設計(確定版)。画面の作業はこの文書の範囲だけを行う。
+- `styleguide.md`・`theme.md` — 見た目の様式と、世界観・用語集(確定版)。
 
 ## 構成
 
@@ -52,7 +53,7 @@
 - ゲームロジック: `rules.md`、`docs/dev/game-logic.md`
 - 盤面の生成: `rules.md` 3.3、`docs/dev/board-generation.md`
 - 対話プレイのコマンド: `docs/dev/play-cli.md`、`docs/dev/game-logic.md`
-- 画面: `ui_design.md`、`docs/dev/ui.md`
+- 画面: `ui_design.md`、`styleguide.md`、`docs/dev/ui.md`
 - AI として対局する: `docs/playtest/player-guide.md` だけを読む。対局の記録ファイルと `src/` を直接読まない。
 
 ## 既知の制約

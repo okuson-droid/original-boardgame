@@ -1,6 +1,6 @@
 # 画面の約束事
 
-画面の設計は `ui_design.md` が正である。ここには実装の約束事と、環境の落とし穴を書く。
+画面の設計は `ui_design.md`、見た目は `styleguide.md`、用語は `theme.md` が正である。ここには実装の約束事と、環境の落とし穴を書く。
 
 ## 構成
 
@@ -22,7 +22,8 @@
 | `src/ui/replay.ts` | 記録の読み込み(`parseRecord`)と再生の索引(20手ごとの局面)。純粋関数 |
 | `src/ui/ReplayView.tsx` | 再生の画面 |
 | `src/ui/files.ts` | 記録のファイルの書き出し |
-| `src/ui/assets/icons.tsx` | 図案(仮の様式。decisions.md I-033) |
+| `src/ui/assets/icons/*.svg`・`icons.tsx` | 図案(styleguide.md 4・6章)。SVG ファイルを読んで `currentColor` で描く。見本は `#icons` |
+| `src/ui/IconGallery.tsx` | アイコンの見本のページ |
 
 ## 守ること
 
@@ -45,3 +46,8 @@
 - `@playwright/test` は 1.63.0 に固定している。開発環境(Claude Code のクラウド)に入っているブラウザがこの版のためである。版を上げると、その環境ではブラウザが見つからなくなる。CI では `npx playwright install --with-deps chromium` で入れる。
 - `npm run e2e` は既に動いている `vite preview`(ポート 4173)を使い回す(CI 以外)。古いビルドを見ないよう、画面を変えたら止めてから流す。
 - 盤面の拡大の操作は `touch-action: none` の SVG で受ける。区画の押下は、移動の操作の後には無視する。
+
+## 素材
+
+- 図案を足すときは `src/ui/assets/icons/<識別子>.svg` を置く(viewBox 0 0 24 24、path だけ、色は書かない。塗る図案は `data-fill="true"`)。識別子は `src/data` のキーに合わせる。`#icons` の見本と `tests/ui/icons.test.ts` で確かめる。
+- 配色と書体は `src/ui/styles.css` の `:root` の変数だけで変える(styleguide.md 2・3章)。
