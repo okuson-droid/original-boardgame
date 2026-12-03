@@ -165,11 +165,6 @@ export const MyPanel = ({ state, view, data, options, lift, liftable, onLift, on
                 <CardFace data={data} cardId={id} />
               </button>
               <EnlargeButton name={cardDef(data, id).name} onClick={() => onEnlarge({ kind: 'card', id })} />
-              {options.includes(`swap:${id}`) && (
-                <button type="button" className="small swap" data-target={`swap:${id}`} title={labelOf(state, `swap:${id}`)} onClick={() => onChoose(`swap:${id}`)}>
-                  入れ替える
-                </button>
-              )}
             </div>
           );
         })}

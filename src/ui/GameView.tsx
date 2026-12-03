@@ -359,7 +359,7 @@ export const GameView = ({ initial, initialThinking, settings, onSettings, onExi
   const tabMark: Record<Tab, boolean> = {
     me: options.some((o) => {
       const g = gestureOf(state, o);
-      return g?.kind === 'item' || g?.kind === 'swap' || (g?.kind === 'place' && g.lift.type === 'card');
+      return g?.kind === 'item' || (g?.kind === 'place' && g.lift.type === 'card');
     }),
     town: options.some((o) => o.startsWith('take:')),
     contracts: options.some((o) => o.startsWith('contract:')),

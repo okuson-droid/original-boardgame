@@ -128,8 +128,8 @@ export const TENANTS = [
     rent: 2,
     preference: {
       kind: 'all',
-      conditions: [{ kind: 'adjacentToTrait', trait: 'green' }],
-      text: '緑の特性を持つ建物に隣接',
+      conditions: [{ kind: 'categoryWithin', category: 'public', distance: 2, count: 1 }],
+      text: '2区画以内に公共の建物がある',
     },
     copies: 2,
   },

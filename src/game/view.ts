@@ -79,8 +79,7 @@ export const viewFor = (state: GameState, seat: number): PlayerView => {
     preview: [...state.preview],
     openContracts: [...state.openContracts],
     contractOwners: { ...state.contractOwners },
-    // 手札の入れ替え(6.8): 設計フェイズの間は、フェイズ開始時の山札の枚数を見せる(他の席の入れ替えを明かさない)。
-    cardDeckCount: designing && state.designDeckCount !== undefined ? state.designDeckCount : state.cardDeck.length,
+    cardDeckCount: state.cardDeck.length,
     tenantDeckCount: state.tenantDeck.length,
     hiddenContractCount: state.contractDeck.length,
     departedCount: state.departed.length,

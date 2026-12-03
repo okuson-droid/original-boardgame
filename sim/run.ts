@@ -23,7 +23,6 @@ export type GameResult = {
   readonly openKeys: string[];
   readonly evictions: number;
   readonly withdrawals: number;
-  readonly swaps: number;
   /** 各席の各ラウンドの最初の設計の局面で、建物を描ける区画の数(手札のどれかで)。 */
   readonly buildCells: number[];
   readonly moves: number;
@@ -53,7 +52,6 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
   let moves = 0;
   let evictions = 0;
   let withdrawals = 0;
-  let swaps = 0;
   const buildCells: number[] = [];
   const sampled = new Set<string>();
   let anomaly: string | null = null;
@@ -75,7 +73,6 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     for (const e of state.events) {
       if (e.type === 'evict') evictions += 1;
       if (e.type === 'withdraw') withdrawals += 1;
-      if (e.type === 'design_swap') swaps += 1;
     }
     moves += 1;
     if (moves > MAX_MOVES) {
@@ -114,7 +111,6 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     openKeys: [...state.openContracts],
     evictions,
     withdrawals,
-    swaps,
     buildCells,
     moves,
     occupancy,
@@ -192,7 +188,7 @@ export const summarize = (title: string, data: GameData, results: readonly GameR
     `- 終局時の資金の平均 ${f1(mean(ok.flatMap((r) => r.moneyLeft)))}`,
     `- 建物を描ける区画の数(各ラウンドの最初の設計): 平均 ${f1(mean(ok.flatMap((r) => r.buildCells)))}・0の割合 ${f1(100 * mean(ok.flatMap((r) => r.buildCells.map((c) => (c === 0 ? 1 : 0)))))}%`,
     `- 公募: 公開 ${f1(mean(ok.map((r) => r.openContracts)))}件のうち得られた ${f1(mean(ok.map((r) => r.contracts.length)))}件`,
-    `- 立ち退き ${f1(mean(ok.map((r) => r.evictions)))}回/局・撤回 ${f1(mean(ok.map((r) => r.withdrawals)))}回/局・手札の入れ替え ${f1(mean(ok.map((r) => r.swaps)))}回/局`,
+    `- 立ち退き ${f1(mean(ok.map((r) => r.evictions)))}回/局・撤回 ${f1(mean(ok.map((r) => r.withdrawals)))}回/局`,
   );
   metrics.score_mean = mean(totals);
   metrics.money_left = mean(ok.flatMap((r) => r.moneyLeft));

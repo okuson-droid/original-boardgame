@@ -116,13 +116,6 @@ const designMove = (s: GameState, seat: number, profile: Profile, rng: { s: numb
   const contract = options.find((o) => o.startsWith('contract:'));
   if (contract !== undefined && profile.contract) return contract;
 
-  // 手札の入れ替え(6.8): ラウンドの最初の手で、手札のどのカードも描けなければ、1枚を入れ替える。
-  const swaps = options.filter((o) => o.startsWith('swap:'));
-  if (swaps.length > 0 && player.ap === c.actionPointsPerRound && !options.some((o) => o.startsWith('draw:'))) {
-    const pick = swaps[nextInt(rng, swaps.length)];
-    if (pick !== undefined) return pick;
-  }
-
   const position = s.order.indexOf(seat);
   const wantDeclare =
     profile.declareEvery || isFinalRound(s) || position < s.order.length - 1 || s.round % 2 === 0;

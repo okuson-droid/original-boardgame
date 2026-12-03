@@ -39,7 +39,6 @@ export const GAME_CONSTANTS = {
   moneyPointsMax: 10,
   builderIntakeNewOnly: true,
   extraActionCost: 6,
-  swapActionCost: 0,
 } as const satisfies GameConstants;
 
 /** rules.md v0.1 3.3.2 の盤面の生成条件の数値。 */

@@ -21,8 +21,7 @@ const countCards = (s: GameState): number =>
     (a, p) => a + p.hand.length + p.plan.filter((i) => i.kind === 'building').length + p.drafts.length,
     0,
   ) +
-  s.city.filter((c) => c?.kind === 'building').length +
-  (s.discard?.length ?? 0);
+  s.city.filter((c) => c?.kind === 'building').length;
 
 const countTenants = (s: GameState): number =>
   s.tenantDeck.length +

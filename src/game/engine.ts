@@ -173,7 +173,6 @@ const startDesign = (state: GameState): void => {
     planCount: p.plan.length,
     draftCount: p.drafts.length,
   }));
-  if (state.config.data.constants.swapActionCost > 0) state.designDeckCount = state.cardDeck.length;
   state.build = null;
   state.fill = null;
   emit(state, { type: 'phase', round: state.round, phase: 'design' });
@@ -285,11 +284,6 @@ const designOptions = (state: GameState, seat: number): string[] => {
   }
   const buyCost = state.config.data.constants.extraActionCost;
   if (buyCost > 0 && player.boughtAction !== true && player.money >= buyCost) options.push('buy');
-  // 6.8: 手札を入れ替える(山札が残っているときだけ)。
-  const swapCost = state.config.data.constants.swapActionCost;
-  if (swapCost > 0 && player.ap >= swapCost && state.cardDeck.length > 0) {
-    for (const cardId of player.hand) options.push(`swap:${cardId}`);
-  }
   for (const item of player.plan) options.push(`cancel:${item.id}`);
   for (const draft of player.drafts) options.push(`cancel:${draft.id}`);
   options.push('done');
@@ -600,19 +594,6 @@ const applyDesign = (state: GameState, seat: number, optionId: string): void => 
       player.ap += 1;
       player.boughtAction = true;
       emit(state, { type: 'design_buy', seat, cost });
-      return;
-    }
-    case 'swap': {
-      // 6.8: 手札の1枚を伏せたまま捨て札にし、山札の一番上から1枚引く。乱数は使わない。
-      const cardId = args[0] ?? '';
-      if (!player.hand.includes(cardId)) throw new Error(`手札にない: ${cardId}`);
-      const drawn = state.cardDeck.shift();
-      if (drawn === undefined) throw new Error('山札がない');
-      player.hand = player.hand.filter((c) => c !== cardId);
-      player.hand.push(drawn);
-      state.discard = [...(state.discard ?? []), cardId];
-      player.ap -= state.config.data.constants.swapActionCost;
-      emit(state, { type: 'design_swap', seat, removed: cardId, drawn }, seat);
       return;
     }
     case 'declare': {

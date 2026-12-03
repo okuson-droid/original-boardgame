@@ -16,8 +16,24 @@ const cards = (over: Record<string, Partial<GameData['cards'][number]>>) => (d: 
   cards: d.cards.map((c) => ({ ...c, ...(over[c.key] ?? {}) })),
 });
 
-export const VARIANTS: Readonly<Record<string, Variant>> = {
+const RAW_VARIANTS: Readonly<Record<string, Variant>> = {
   base: { label: '基準(いまの src/data)', apply: (d) => d },
+  v07: {
+    label: 'v0.7 に戻す(T-017・T-018 を外す)',
+    apply: (d) => ({
+      ...d,
+      cards: d.cards.map((c) =>
+        c.key === 'mansion'
+          ? { ...c, placement: { kind: 'all', conditions: [{ kind: 'adjacentToTrait', trait: 'green' }], text: '緑の特性を持つ建物に隣接' } }
+          : c,
+      ),
+      tenants: d.tenants.map((t) =>
+        t.key === 'cafe'
+          ? { ...t, preference: { kind: 'all', conditions: [{ kind: 'adjacentToTrait', trait: 'green' }], text: '緑の特性を持つ建物に隣接' } }
+          : t,
+      ),
+    }),
+  },
   v06: { label: 'v0.6 に戻す(T-014・T-015 を外す)', apply: constants({ builderIntakeNewOnly: false, extraActionCost: 0 }) },
   v05: { label: 'v0.5 に戻す(T-012・T-013 を外す)', apply: constants({ moneyPointsMax: 0, redesignMaxDistance: 0, builderIntakeNewOnly: false, extraActionCost: 0 }) },
   v04: {
@@ -201,12 +217,19 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
       ),
     }),
   },
-  swap1: { label: '行動力1で手札1枚を捨て札にし、山札から1枚引ける(6.8 案)', apply: constants({ swapActionCost: 1 }) },
   cheap3: {
     label: '行動数3以上の建物の行動数を1減らす',
     apply: (d) => cards(Object.fromEntries(d.cards.filter((c) => c.actions >= 3).map((c) => [c.key, { actions: c.actions - 1 }])))(d),
   },
 };
+
+/** v0.6 以前に戻す案は、先に v0.8 の変更(v07)も戻す。いまのデータから、その版を正しく再現するためである。 */
+const OLDER = new Set(['v06', 'v05', 'v04', 'v03', 'v02', 'v01']);
+const revertV08 = RAW_VARIANTS.v07?.apply ?? ((d: GameData) => d);
+
+export const VARIANTS: Readonly<Record<string, Variant>> = Object.fromEntries(
+  Object.entries(RAW_VARIANTS).map(([name, v]) => [name, OLDER.has(name) ? { label: v.label, apply: (d: GameData) => v.apply(revertV08(d)) } : v]),
+);
 
 export const compose = (names: readonly string[]): Variant => ({
   label: names.map((n) => VARIANTS[n]?.label ?? n).join(' + '),

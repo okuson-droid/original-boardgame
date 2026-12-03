@@ -11,8 +11,6 @@ export type Gesture =
   | { readonly kind: 'place'; readonly option: string; readonly lift: Lift; readonly cell: number }
   /** 図面・設計中の項目のボタン(設計を進める・取り消す)。 */
   | { readonly kind: 'item'; readonly option: string; readonly itemId: string }
-  /** 手札のカードのボタン(手札の入れ替え)。 */
-  | { readonly kind: 'swap'; readonly option: string; readonly cardId: string }
   /** 公募の札。 */
   | { readonly kind: 'contract'; readonly option: string; readonly key: string }
   /** 帯のボタン。 */
@@ -31,8 +29,6 @@ export const gestureOf = (state: GameState, option: string): Gesture | null => {
       return { kind: 'place', option, lift: { type: 'tenant', id: t.tenantId }, cell: t.cell };
     case 'item':
       return { kind: 'item', option, itemId: t.itemId };
-    case 'hand':
-      return { kind: 'swap', option, cardId: t.cardId };
     case 'contract':
       return { kind: 'contract', option, key: t.key };
     case 'button':
