@@ -19,15 +19,20 @@ const rng = (seed: number) => {
   };
 };
 
-const probe = (page: Page) => page.evaluate(() => (window as unknown as { __bunkiE2E?: () => Probe }).__bunkiE2E?.() ?? null);
 
 /** 非公開情報の漏れ・はみ出し・安全網を確かめる。 */
 const check = async (page: Page, problems: string[]) => {
-  const p = await probe(page);
-  if (p === null) return;
-  const html = await page.content();
+  // 局面(非公開のカードの一覧)と DOM を、同じ時点で読む。別々に読むと、その間に AI が手を進め、
+  // 図面にあったカードが建って公開されたものを「漏れ」と数えてしまう(CI で起きた)。
+  const snap = await page.evaluate(() => {
+    const fn = (window as unknown as { __bunkiE2E?: () => Probe }).__bunkiE2E;
+    return fn === undefined ? null : { p: fn(), html: document.documentElement.outerHTML };
+  });
+  if (snap === null) return;
+  const { p, html } = snap;
   for (const id of p.hidden) {
-    if (new RegExp(`${escape(id)}(?!\\d)`).test(html)) problems.push(`他の席の非公開のカード ${id} が DOM にある(画面の持ち主 ${p.viewer})`);
+    const m = new RegExp(`.{0,80}${escape(id)}(?!\\d).{0,40}`).exec(html);
+    if (m !== null) problems.push(`他の席の非公開のカード ${id} が DOM にある(画面の持ち主 ${p.viewer}): …${m[0]}…`);
   }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 1) problems.push(`横にはみ出している(${overflow}px)`);

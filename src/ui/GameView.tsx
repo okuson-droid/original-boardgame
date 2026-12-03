@@ -1,5 +1,5 @@
 // 対局の画面である。状態の変更は session.ts(src/game の関数の呼び出し)だけで行い、判定は src/game に任せる。
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { chooseMove, PROFILES } from '../ai/agent';
 import { SCREEN_CONSTANTS } from '../data';
 import {
@@ -258,7 +258,8 @@ export const GameView = ({ initial, initialThinking, settings, onSettings, onExi
   }, [canRedo, doRedo, doUndo, undoable]);
 
   // 検査用(#e2e のときだけ): 他の席の非公開のカードの個体 ID を返す。DOM に漏れていないかを確かめるために使う。
-  useEffect(() => {
+  // DOM の更新と同じ時点で差し替える(useLayoutEffect)。検査が、局面と DOM を食い違ったまま読まないようにするためである。
+  useLayoutEffect(() => {
     if (!window.location.hash.includes('e2e')) return;
     (window as unknown as Record<string, unknown>).__bunkiE2E = () => ({
       viewer,
