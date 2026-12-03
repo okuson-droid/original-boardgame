@@ -72,6 +72,8 @@ export const eventText = (data: GameData, size: number, event: GameEvent): strin
       return `${seatName(event.seat)} は公募「${contractDef(data, event.key).name}」に応じた(${event.itemId})`;
     case 'design_buy':
       return `${seatName(event.seat)} は資金 ${event.cost} で行動力を1増やした`;
+    case 'design_swap':
+      return `${seatName(event.seat)} は手札の ${card(event.removed)}を除き、${card(event.drawn)}を引いた`;
     case 'design_declare':
       return `${seatName(event.seat)} は着工を宣言した`;
     case 'design_cancel':

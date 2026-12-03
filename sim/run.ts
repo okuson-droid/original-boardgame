@@ -23,11 +23,16 @@ export type GameResult = {
   readonly openKeys: string[];
   readonly evictions: number;
   readonly withdrawals: number;
+  readonly swaps: number;
   /** 各席の各ラウンドの最初の設計の局面で、建物を描ける区画の数(手札のどれかで)。 */
   readonly buildCells: number[];
   readonly moves: number;
   /** 終局時の系統ごとの [入居者のいる建物, 建物] の数(公共を除く)。 */
   readonly occupancy: Record<string, [number, number]>;
+  /** 終局時に街の建物にいる入居者の数(入居者の種類ごと)。 */
+  readonly seated: Record<string, number>;
+  /** 募集の上限を超えて去った入居者の数(入居者の種類ごと)。 */
+  readonly departed: Record<string, number>;
   readonly anomaly: string | null;
 };
 
@@ -48,6 +53,7 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
   let moves = 0;
   let evictions = 0;
   let withdrawals = 0;
+  let swaps = 0;
   const buildCells: number[] = [];
   const sampled = new Set<string>();
   let anomaly: string | null = null;
@@ -69,6 +75,7 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     for (const e of state.events) {
       if (e.type === 'evict') evictions += 1;
       if (e.type === 'withdraw') withdrawals += 1;
+      if (e.type === 'design_swap') swaps += 1;
     }
     moves += 1;
     if (moves > MAX_MOVES) {
@@ -86,6 +93,11 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     o[1] += 1;
     if (c.tenants.length > 0) o[0] += 1;
   }
+  const keyOf = (id: string) => id.split('#')[0] as string;
+  const seated: Record<string, number> = {};
+  for (const c of state.city) if (c?.kind === 'building') for (const t of c.tenants) seated[keyOf(t)] = (seated[keyOf(t)] ?? 0) + 1;
+  const departed: Record<string, number> = {};
+  for (const t of state.departed) departed[keyOf(t)] = (departed[keyOf(t)] ?? 0) + 1;
   const built: Record<string, number> = {};
   for (const h of state.history) if (h.cardId !== null) built[h.cardId.split('#')[0] as string] = (built[h.cardId.split('#')[0] as string] ?? 0) + 1;
   return {
@@ -102,9 +114,12 @@ export const playGame = (data: GameData, table: Table, seed: number): GameResult
     openKeys: [...state.openContracts],
     evictions,
     withdrawals,
+    swaps,
     buildCells,
     moves,
     occupancy,
+    seated,
+    departed,
     anomaly,
   };
 };
@@ -177,7 +192,7 @@ export const summarize = (title: string, data: GameData, results: readonly GameR
     `- 終局時の資金の平均 ${f1(mean(ok.flatMap((r) => r.moneyLeft)))}`,
     `- 建物を描ける区画の数(各ラウンドの最初の設計): 平均 ${f1(mean(ok.flatMap((r) => r.buildCells)))}・0の割合 ${f1(100 * mean(ok.flatMap((r) => r.buildCells.map((c) => (c === 0 ? 1 : 0)))))}%`,
     `- 公募: 公開 ${f1(mean(ok.map((r) => r.openContracts)))}件のうち得られた ${f1(mean(ok.map((r) => r.contracts.length)))}件`,
-    `- 立ち退き ${f1(mean(ok.map((r) => r.evictions)))}回/局・撤回 ${f1(mean(ok.map((r) => r.withdrawals)))}回/局`,
+    `- 立ち退き ${f1(mean(ok.map((r) => r.evictions)))}回/局・撤回 ${f1(mean(ok.map((r) => r.withdrawals)))}回/局・手札の入れ替え ${f1(mean(ok.map((r) => r.swaps)))}回/局`,
   );
   metrics.score_mean = mean(totals);
   metrics.money_left = mean(ok.flatMap((r) => r.moneyLeft));
@@ -205,6 +220,27 @@ export const summarize = (title: string, data: GameData, results: readonly GameR
   });
   lines.push(`- 公募の成立率(公開された局のうち得られた割合): ${contractRow.join('・')}`);
   for (const c of data.cards) metrics[`built_${c.key}`] = mean(ok.map((r) => r.built[c.key] ?? 0));
+  // カードの建った率(1局あたりの建った数 / 枚数)。使われないカードを見つける。
+  const perCopy = data.cards
+    .map((c) => ({ c, rate: mean(ok.map((r) => r.built[c.key] ?? 0)) / Math.max(1, c.copies) }))
+    .sort((a, b) => a.rate - b.rate);
+  for (const { c, rate } of perCopy) metrics[`built_rate_${c.key}`] = rate;
+  lines.push(`- 建った率(1局で建った数 / 枚数。低い順): ${perCopy.map(({ c, rate }) => `${c.name} ${f1(100 * rate)}%`).join('・')}`);
+  // 入居者の種類ごとの、終局時に住んでいる率と、去った率(枚数あたり)。
+  const tenantRows = data.tenants
+    .map((t) => ({
+      t,
+      seated: mean(ok.map((r) => r.seated[t.key] ?? 0)) / Math.max(1, t.copies),
+      departed: mean(ok.map((r) => r.departed[t.key] ?? 0)) / Math.max(1, t.copies),
+    }))
+    .sort((a, b) => a.seated - b.seated);
+  for (const { t, seated, departed } of tenantRows) {
+    metrics[`seated_${t.key}`] = seated;
+    metrics[`departed_${t.key}`] = departed;
+  }
+  lines.push(
+    `- 入居者の住んだ率/去った率(枚数あたり。住んだ率の低い順): ${tenantRows.map(({ t, seated, departed }) => `${t.name} ${f1(100 * seated)}/${f1(100 * departed)}%`).join('・')}`,
+  );
   return { text: lines.join('\n'), metrics };
 };
 

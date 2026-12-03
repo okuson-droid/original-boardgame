@@ -155,6 +155,7 @@ describe('13章の数値', () => {
       moneyPointsMax: 10, // 資金の得点の上限(v0.6)
       builderIntakeNewOnly: true, // 着工したプレイヤーの入居で迎えられる建物: 今回建てた建物だけ(v0.7)
       extraActionCost: 6, // 行動力を増やす費用(v0.7)
+      swapActionCost: 0, // 手札を入れ替える行動力(調整中。0 はなし)
     });
   });
 

@@ -43,6 +43,7 @@ export const FIXTURE_DATA: GameData = {
     moneyPointsMax: 0,
     builderIntakeNewOnly: false,
     extraActionCost: 0,
+    swapActionCost: 0,
   },
   boardGeneration: { riverLengthExtra: 4, bankMinShareDivisor: 4, stationMinPlainNeighbors: 2 },
   cards: [

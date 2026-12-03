@@ -8,6 +8,8 @@ export type Target =
   | { readonly type: 'cell'; readonly cell: Cell }
   | { readonly type: 'card'; readonly cardId: string; readonly cell: Cell }
   | { readonly type: 'item'; readonly itemId: string }
+  /** 手札のカードそのもの(手札の入れ替え)。 */
+  | { readonly type: 'hand'; readonly cardId: string }
   | { readonly type: 'tenant'; readonly tenantId: string; readonly cell: Cell }
   | { readonly type: 'contract'; readonly key: string }
   | { readonly type: 'button'; readonly name: ButtonName };
@@ -34,6 +36,8 @@ export const targetOf = (state: GameState, option: Option | string): Target | nu
       const cell = parseCell(b ?? '', size);
       return a === undefined || cell === null ? null : { type: 'card', cardId: a, cell };
     }
+    case 'swap':
+      return a === undefined ? null : { type: 'hand', cardId: a };
     case 'work':
     case 'cancel':
       return a === undefined ? null : { type: 'item', itemId: a };

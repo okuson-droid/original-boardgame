@@ -55,7 +55,8 @@ export const FULL_DATA: GameData = {
     "redesignMaxDistance": 0,
     "moneyPointsMax": 0,
     "builderIntakeNewOnly": false,
-    "extraActionCost": 0
+    "extraActionCost": 0,
+    "swapActionCost": 0
   },
   "boardGeneration": {
     "riverLengthExtra": 4,

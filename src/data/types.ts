@@ -241,6 +241,8 @@ export type GameConstants = {
   readonly builderIntakeNewOnly: boolean;
   /** 設計フェイズに、この額の資金を払って行動力を1増やせる(1ラウンドに1回)。0 ならできない。 */
   readonly extraActionCost: number;
+  /** 設計フェイズに、この行動力を使って手札1枚を捨て札にし、山札から1枚引ける。0 ならできない。 */
+  readonly swapActionCost: number;
 };
 
 /**

@@ -182,6 +182,26 @@ export const VARIANTS: Readonly<Record<string, Variant>> = {
     }),
   },
   contract6: { label: '公募の得点 4→6', apply: constants({ contractPoints: 6 }) },
+  mansionNear: {
+    label: '邸宅の立地条件: 緑の特性を持つ建物に隣接 → 2区画以内に公共の建物がある',
+    apply: cards({
+      mansion: {
+        placement: { kind: 'all', conditions: [{ kind: 'categoryWithin', category: 'public', distance: 2, count: 1 }], text: '2区画以内に公共の建物がある' },
+      },
+    }),
+  },
+  cafeNear: {
+    label: '喫茶店の好み: 緑の特性を持つ建物に隣接 → 2区画以内に公共の建物がある',
+    apply: (d) => ({
+      ...d,
+      tenants: d.tenants.map((t) =>
+        t.key === 'cafe'
+          ? { ...t, preference: { kind: 'all', conditions: [{ kind: 'categoryWithin', category: 'public', distance: 2, count: 1 }], text: '2区画以内に公共の建物がある' } }
+          : t,
+      ),
+    }),
+  },
+  swap1: { label: '行動力1で手札1枚を捨て札にし、山札から1枚引ける(6.8 案)', apply: constants({ swapActionCost: 1 }) },
   cheap3: {
     label: '行動数3以上の建物の行動数を1減らす',
     apply: (d) => cards(Object.fromEntries(d.cards.filter((c) => c.actions >= 3).map((c) => [c.key, { actions: c.actions - 1 }])))(d),

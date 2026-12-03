@@ -95,6 +95,7 @@ export type EventBody =
   | { type: 'design_contract'; seat: number; itemId: string; key: string }
   | { type: 'design_declare'; seat: number }
   | { type: 'design_buy'; seat: number; cost: number }
+  | { type: 'design_swap'; seat: number; removed: string; drawn: string }
   | { type: 'design_cancel'; seat: number; itemId: string; cardId: string | null }
   | { type: 'design_done'; seat: number }
   | { type: 'declarations'; seats: number[] }
@@ -164,6 +165,10 @@ export type GameState = {
   designOrder: number[];
   designIndex: number;
   designSnapshot: DesignSnapshot[];
+  /** 設計フェイズ開始時の山札の枚数(設計フェイズの間、他の席にはこの値を見せる。手札の入れ替え)。 */
+  designDeckCount?: number;
+  /** 手札の入れ替えで除いたカード(伏せたまま。誰にも見せない)。 */
+  discard?: string[];
   build: BuildProgress | null;
   fill: FillProgress | null;
   pending: Pending | null;
